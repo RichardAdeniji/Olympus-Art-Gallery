@@ -973,16 +973,27 @@
     var SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
     // Background music playlist (loops through the tracks)
     var MUSIC = ['./audio/music-1.mp3', './audio/music-2.mp3', './audio/music-3.mp3'];
-    var musicIdx = 0, musicOn = true;
+    var musicOrder = [], musicPos = 0, musicOn = true;
+    // Random order every visit; no repeats until every track has played
+    function shuffleMusic(avoidFirst) {
+      musicOrder = MUSIC.slice();
+      for (var i = musicOrder.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = musicOrder[i]; musicOrder[i] = musicOrder[j]; musicOrder[j] = t;
+      }
+      if (avoidFirst && musicOrder.length > 1 && musicOrder[0] === avoidFirst) musicOrder.push(musicOrder.shift());
+      musicPos = 0;
+    }
     var bgMusic = new Audio();
     bgMusic.volume = 0.35;
     bgMusic.addEventListener('ended', function() {
-      musicIdx = (musicIdx + 1) % MUSIC.length;
-      bgMusic.src = MUSIC[musicIdx];
+      musicPos++;
+      if (musicPos >= musicOrder.length) shuffleMusic(musicOrder[musicOrder.length - 1]);
+      bgMusic.src = musicOrder[musicPos];
       if (musicOn) bgMusic.play().catch(function() {});
     });
     function startMusic() {
-      if (!bgMusic.getAttribute('src')) bgMusic.src = MUSIC[0];
+      if (!bgMusic.getAttribute('src')) { shuffleMusic(); bgMusic.src = musicOrder[0]; }
       if (musicOn) bgMusic.play().catch(function() {});
     }
     var musicBtn = document.getElementById('music-btn');
@@ -1029,8 +1040,14 @@
       if (imageSrc) {
         textureLoader.load(imageSrc, function(tex) {
           tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          // Fit the artwork inside the frame at its true proportions (no stretching)
+          var ar = tex.image.width / tex.image.height;
+          var pw = w, ph = h;
+          if (ar > w / h) ph = w / ar; else pw = h * ar;
           // Unlit material so the artwork shows its true colours
-          canvasMesh.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+          var art = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+          art.position.z = 0.005;
+          group.add(art);
         });
       }
 
@@ -1066,23 +1083,28 @@
       addIndividualPaintingSpotlight(x, y, z, rotY, h);
     }
 
-    // --- ARTWORKS ---
-    // Edit titles and descriptions below. ARTIST_NAME (set near the top of the script) shows in the inspect view.
-    function hang(id, x, y, z, rotY, w, aspect, title, desc, file) {
-      createArtwork(id, x, y, z, rotY, w, w / aspect, title, desc, './images/' + file, '');
-    }
+    // --- EAST WALL: EVENLY SPACED GALLERY LAYOUT (X = 11.95, RotY = -Math.PI / 2) ---
+    // Central Main Portrait
+    createArtwork('painting_1', 11.95, 4.3, 0.0, -Math.PI / 2, 3.8, 6.2, 'UNTITLED 3', '', './images/art-03.jpg', '');
 
-    // East wall: main piece, first thing visitors see
-    hang('art_3', 11.95, 4.3, 0.0, -Math.PI / 2, 3.8, 0.7694, 'UNTITLED 3', '', 'art-03.jpg');
+    // Flank 1 (Left side, 3 evenly spaced canvases: Top, Middle, Bottom)
+    createArtwork('east_tl', 11.95, 6.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 2', 'Upper left canvas study.', null, './assets/audio/artist1_piece1.mp3');
+    createArtwork('east_ml', 11.95, 4.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 3', 'Middle left canvas study.', null, './assets/audio/artist1_piece1.mp3');
+    createArtwork('east_bl', 11.95, 2.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 4', 'Lower left canvas study.', null, './assets/audio/artist1_piece1.mp3');
 
-    // North wall
-    hang('art_2', -7.0, 2.8, -7.95, 0, 2.2, 0.7728, 'UNTITLED 2', '', 'art-02.jpg');
-    hang('art_1', 0.0, 3.0, -7.95, 0, 2.8, 0.7406, 'UNTITLED 1', '', 'art-01.jpg');
-    hang('art_4', 7.0, 2.8, -7.95, 0, 2.2, 0.75, 'UNTITLED 4', '', 'art-04.jpg');
+    // Flank 2 (Right side, 2 evenly spaced canvases: Top, Bottom)
+    createArtwork('east_tr', 11.95, 5.4, 3.4, -Math.PI / 2, 2.2, 2.0, 'PAINTING 5', 'Upper right canvas study.', null, './assets/audio/artist1_piece1.mp3');
+    createArtwork('east_br', 11.95, 3.2, 3.4, -Math.PI / 2, 2.2, 2.0, 'PAINTING 6', 'Lower right canvas study.', null, './assets/audio/artist1_piece1.mp3');
 
-    // South wall
-    hang('art_5', -7.0, 2.8, 7.95, Math.PI, 2.2, 0.75, 'UNTITLED 5', '', 'art-05.jpg');
-    hang('art_6', 7.0, 2.8, 7.95, Math.PI, 2.2, 0.75, 'UNTITLED 6', '', 'art-06.jpg');
+    // --- NORTH WALL ---
+    createArtwork('north_1', 0.0, 2.8, -7.95, 0, 2.8, 3.5, 'UNTITLED 1', '', './images/art-01.jpg', '');
+    createArtwork('north_2', -7.0, 2.8, -7.95, 0, 2.2, 2.0, 'UNTITLED 2', '', './images/art-02.jpg', '');
+    createArtwork('north_3', 7.0, 2.8, -7.95, 0, 2.2, 2.0, 'UNTITLED 4', '', './images/art-04.jpg', '');
+
+    // --- SOUTH WALL ---
+    createArtwork('south_1', -7.0, 2.2, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 5', '', './images/art-05.jpg', '');
+    createArtwork('south_2', 0.0, 2.8, 7.95, Math.PI, 2.6, 2.2, 'PAINTING 11', 'Dramatic lighting.', null, './assets/audio/artist2_piece2.mp3');
+    createArtwork('south_3', 6.5, 2.5, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 6', '', './images/art-06.jpg', '');
 
     // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
     var eulerY = -Math.PI / 2;
@@ -1208,11 +1230,14 @@
     var visitors = [];
     var VIEW_SPOTS = [
       { x: 7.2, z: 0, fx: 11.95, fz: 0 },
+      { x: 9.2, z: -3.4, fx: 11.95, fz: -3.4 },
+      { x: 9.2, z: 3.4, fx: 11.95, fz: 3.4 },
       { x: 0, z: -5.2, fx: 0, fz: -7.95 },
       { x: -7, z: -5.2, fx: -7, fz: -7.95 },
       { x: 7, z: -5.2, fx: 7, fz: -7.95 },
       { x: -7, z: 4.8, fx: -7, fz: 7.95 },
-      { x: 7, z: 4.8, fx: 7, fz: 7.95 }
+      { x: -2.5, z: 4.6, fx: 0, fz: 7.95 },
+      { x: 6.5, z: 4.8, fx: 6.5, fz: 7.95 }
     ];
     var COLUMNS = [[-6, -3.5], [-6, 3.5], [0, -3.5], [0, 3.5], [6, -3.5], [6, 3.5]];
     var BENCHES = [[7.9, -1.75, 8.9, 1.75], [-1.75, 5.15, 1.75, 6.05]];
