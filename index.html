@@ -1,0 +1,1422 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Virtual Art Gallery - Olympus</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Top Left Desktop Navigation Overlay */
+    #nav-instructions {
+      position: absolute;
+      top: 25px;
+      left: 25px;
+      background: rgba(18, 18, 22, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 14px 18px;
+      color: #f5f4ef;
+      z-index: 20;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      pointer-events: none;
+    }
+
+    #nav-instructions.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #nav-instructions h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f5f4ef;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 4px;
+    }
+
+    #nav-instructions ul {
+      margin: 0;
+      padding-left: 16px;
+      color: #aaa;
+    }
+
+    #nav-instructions li span {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.95);
+      color: #f5f4ef;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #overlay h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      margin: 0 0 10px 0;
+      letter-spacing: 3px;
+      font-weight: 300;
+      text-transform: uppercase;
+      font-size: 1.8rem;
+    }
+
+    #overlay p {
+      margin: 0 0 30px 0;
+      color: #a09a8e;
+      font-size: 0.95rem;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 20px;
+    }
+
+    .device-btn {
+      background: transparent;
+      border: 2px solid #555;
+      color: #f5f4ef;
+      padding: 14px 28px;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .device-btn:hover {
+      background: #f5f4ef;
+      color: #111;
+      border-color: #f5f4ef;
+    }
+
+    /* Minimalist Clean Inspect Modal */
+    #inspect-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 12, 15, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 40;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+    }
+
+    #inspect-modal.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .inspect-container {
+      width: min(85vw, 750px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      color: #f5f4ef;
+    }
+
+    .inspect-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 10px;
+    }
+
+    .artist-switcher {
+      display: flex;
+      gap: 15px;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+
+    .artist-tab {
+      background: none;
+      border: none;
+      color: #777;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .artist-tab.active {
+      color: #f5f4ef;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+
+    .inspect-title {
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #aaa;
+      margin: 0;
+    }
+
+    .inspect-frame {
+      width: 100%;
+      height: min(420px, 45vh);
+      background: #1a1a1f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inspect-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .audio-player-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(25, 25, 30, 0.8);
+      padding: 14px 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .play-pause-btn {
+      background: none;
+      border: none;
+      color: #f5f4ef;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio-track-line {
+      flex-grow: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .audio-track-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background: #f5f4ef;
+    }
+
+    .audio-time {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: #aaa;
+      min-width: 45px;
+      text-align: right;
+    }
+
+    .close-inspect {
+      position: absolute;
+      top: 30px;
+      right: 40px;
+      background: none;
+      border: none;
+      color: #aaa;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .close-inspect:hover { color: #fff; }
+
+    #audio-player-ui {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(20, 20, 24, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f5f4ef;
+      padding: 12px 24px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #audio-player-ui.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .audio-icon {
+      width: 10px;
+      height: 10px;
+      background: #f5f4ef;
+      border-radius: 50%;
+    }
+
+    .audio-info h4 {
+      margin: 0;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .audio-info p {
+      margin: 2px 0 0 0;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: #aaa;
+    }
+
+    #prompt-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f5f4ef;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      cursor: pointer;
+    }
+    #prompt-hint.visible { opacity: 1; pointer-events: auto; }
+
+    #joystick-zone {
+      position: absolute;
+      bottom: 40px;
+      left: 40px;
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: none;
+      z-index: 20;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      width: 40px;
+      height: 40px;
+      background: rgba(200, 190, 175, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+  
+    /* Mobile tutorial overview */
+    #tutorial {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.85);
+      color: #f5f4ef;
+      z-index: 35;
+      display: none;
+    }
+    .tut-top {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .tut-top h2 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-size: 1.2rem;
+    }
+    #tut-ok {
+      background: #f5f4ef;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 26px;
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .tut-label {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #d8d4c8;
+    }
+    .tut-label b { color: #fff; display: block; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 2px; }
+    .tut-move-label {
+      position: absolute;
+      left: 20px;
+      bottom: 160px;
+      width: min(42vw, 230px);
+    }
+    .tut-move-ring {
+      position: absolute;
+      left: 40px;
+      bottom: 40px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid #f5f4ef;
+      animation: tutPulse 1.6s ease-in-out infinite;
+    }
+    .tut-move-ring::after {
+      content: '';
+      position: absolute;
+      top: 30px; left: 30px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(200, 190, 175, 0.8);
+      animation: tutKnob 2.4s ease-in-out infinite;
+    }
+    .tut-look-area {
+      position: absolute;
+      top: 100px;
+      bottom: 20px;
+      left: 52%;
+      right: 20px;
+      border: 2px dashed rgba(245, 244, 239, 0.6);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      gap: 16px;
+    }
+    .tut-finger {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(245, 244, 239, 0.85);
+      animation: tutDrag 2s ease-in-out infinite;
+    }
+    @keyframes tutPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    @keyframes tutKnob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0, -24px); } 75% { transform: translate(0, 24px); } }
+    @keyframes tutDrag { 0%, 100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
+  
+    #visitor-hud {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      background: rgba(18, 18, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: #f5f4ef;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      z-index: 20;
+      display: none;
+      pointer-events: none;
+    }
+    #music-btn {
+      position: absolute;
+      top: 70px;
+      right: 25px;
+      background: rgba(18, 18, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: #f5f4ef;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      z-index: 20;
+      display: none;
+      cursor: pointer;
+    }
+    #visitor-hud i {
+      display: inline-block;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      margin-right: 8px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
+  <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
+</head>
+<body>
+  <div id="err" style="display:none;position:absolute;left:10px;right:10px;top:10px;z-index:100;background:#5a1111;color:#fff;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px"></div>
+  <div id="visitor-hud"></div>
+  <button id="music-btn">♪ Music on</button>
+  <div id="crosshair"></div>
+
+  <!-- Top-Left Navigation Instructions HUD -->
+  <div id="nav-instructions">
+    <h4>Controls</h4>
+    <ul>
+      <li><span>W, A, S, D</span> / <span>Arrows</span> : Move</li>
+      <li><span>Mouse</span> : Look around</li>
+      <li><span>I</span> : Inspect Artwork</li>
+      <li><span>M</span> : Music on/off</li>
+      <li><span>ESC</span> : Release Mouse / Exit</li>
+    </ul>
+  </div>
+
+  <div id="prompt-hint">
+    <span id="hint-text">Press [ I ] to Inspect Artwork</span>
+    <button id="inspect-action-btn" style="background:#f5f4ef; border:none; color:#111; padding:6px 12px; border-radius:4px; font-weight:600; cursor:pointer; display:none;">Inspect</button>
+  </div>
+
+  <div id="audio-player-ui">
+    <div class="audio-icon"></div>
+    <div class="audio-info">
+      <h4 id="audio-artist">Audio Guide</h4>
+      <p id="audio-title">Listening to exhibition track...</p>
+    </div>
+  </div>
+
+  <!-- Inspect Modal -->
+  <div id="inspect-modal">
+    <button class="close-inspect" id="modal-close-btn">✕ Close</button>
+    <div class="inspect-container">
+      <div class="inspect-header">
+        <div class="artist-switcher">
+          <span class="artist-tab active" id="artist-label">Artist</span>
+        </div>
+        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
+      </div>
+
+      <div class="inspect-frame">
+        <img id="inspect-img" src="" alt="Artwork View">
+      </div>
+
+      <div class="audio-player-bar">
+        <button class="play-pause-btn" id="modal-audio-btn">▶</button>
+        <div class="audio-track-line" id="track-line">
+          <div class="audio-track-progress" id="track-progress"></div>
+        </div>
+        <div class="audio-time" id="audio-time">0:30</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>Virtual Art Gallery</h1>
+    <p>Please select your device to enter the exhibition</p>
+    <div class="btn-container">
+      <button class="device-btn" id="btn-desktop">Desktop</button>
+      <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+    </div>
+  </div>
+
+  <div id="joystick-zone">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- Mobile tutorial overview -->
+  <div id="tutorial">
+    <div class="tut-top">
+      <h2>How to explore</h2>
+      <button id="tut-ok">Got it</button>
+    </div>
+
+    <div class="tut-label tut-move-label">
+      <b>Move</b>
+      Hold the joystick and push it: up to walk forward, down to go back, left or right to step sideways.
+    </div>
+    <div class="tut-move-ring"></div>
+
+    <div class="tut-look-area">
+      <div class="tut-finger"></div>
+      <div class="tut-label">
+        <b>Look around</b>
+        Drag your finger anywhere in this area to turn and look up or down.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var errBox = document.getElementById('err');
+    function showError(msg) {
+      errBox.style.display = 'block';
+      errBox.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function(e) {
+      showError('Error: ' + e.message + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+    });
+
+    var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform)) ||
+      (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+
+    // Set to false to remove the simulated demo visitors
+    var DEMO_VISITORS = true;
+
+    var active = false;
+    var isMobileMode = false;
+    var isInspecting = false;
+    var currentLookAtTarget = null;
+
+    var overlay = document.getElementById('overlay');
+    var navInstructions = document.getElementById('nav-instructions');
+    var joystickZone = document.getElementById('joystick-zone');
+    var joystickKnob = document.getElementById('joystick-knob');
+    var tutorial = document.getElementById('tutorial');
+    var visitorHud = document.getElementById('visitor-hud');
+    var audioUi = document.getElementById('audio-player-ui');
+    var promptHint = document.getElementById('prompt-hint');
+    var hintText = document.getElementById('hint-text');
+    var inspectActionBtn = document.getElementById('inspect-action-btn');
+    var inspectModal = document.getElementById('inspect-modal');
+    
+    var audioArtistText = document.getElementById('audio-artist');
+    var audioTitleText = document.getElementById('audio-title');
+    var inspectTitle = document.getElementById('inspect-title');
+    var inspectImg = document.getElementById('inspect-img');
+    var modalAudioBtn = document.getElementById('modal-audio-btn');
+    var modalCloseBtn = document.getElementById('modal-close-btn');
+    var trackProgress = document.getElementById('track-progress');
+    var audioTimeDisplay = document.getElementById('audio-time');
+
+    // Put the artist's name here (shown in the inspect view)
+    var ARTIST_NAME = 'Artist';
+    var activeArtist = ARTIST_NAME;
+    document.getElementById('artist-label').textContent = ARTIST_NAME;
+
+    document.getElementById('btn-desktop').addEventListener('click', function() {
+      isMobileMode = false;
+      inspectActionBtn.style.display = 'none';
+      hintText.textContent = 'Press [ I ] to Inspect Artwork';
+      navInstructions.style.display = 'block';
+      unlockAudio();
+      if (document.body.requestPointerLock) document.body.requestPointerLock();
+      startExperience();
+    });
+
+    document.getElementById('btn-mobile').addEventListener('click', function() {
+      isMobileMode = true;
+      inspectActionBtn.style.display = 'inline-block';
+      hintText.textContent = 'Artwork in view';
+      navInstructions.style.display = 'none';
+      joystickZone.style.display = 'block';
+      unlockAudio();
+      overlay.style.display = 'none';
+      tutorial.style.display = 'block';
+    });
+
+    if (IS_MOBILE) document.getElementById('btn-desktop').style.display = 'none';
+
+    document.getElementById('tut-ok').addEventListener('click', function() {
+      tutorial.style.display = 'none';
+      startExperience();
+    });
+
+    function startExperience() {
+      overlay.style.display = 'none';
+      active = true;
+      if (DEMO_VISITORS) {
+        if (isMobileMode) { visitorHud.style.top = '80px'; visitorHud.style.right = '12px'; }
+        visitorHud.style.display = 'block';
+      }
+      musicBtn.style.display = 'block';
+      if (isMobileMode) { musicBtn.style.top = '125px'; musicBtn.style.right = '12px'; }
+    }
+
+    document.addEventListener('pointerlockchange', function() {
+      if (document.pointerLockElement !== document.body && !isMobileMode && active && !isInspecting) {
+        overlay.style.display = 'flex';
+        active = false;
+      }
+    });
+
+    if (typeof THREE === 'undefined') {
+      showError('Three.js failed to load (check your internet connection).');
+      throw new Error('THREE not loaded');
+    }
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111114);
+
+    var camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.rotation.order = 'YXZ';
+    
+    // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
+    camera.position.set(-10, 1.6, 0);
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+    } catch (e) {
+      showError('WebGL could not start on this device: ' + e.message);
+      throw e;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.addEventListener('webglcontextlost', function() { showError('WebGL context lost (device ran out of graphics memory).'); });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    document.body.appendChild(renderer.domElement);
+
+    // Original clean neutral gallery ambient lighting
+    var hemiLight = new THREE.HemisphereLight(0xe6e9f0, 0x2a2420, 0.6);
+    scene.add(hemiLight);
+    if (IS_MOBILE) {
+      // Phones can't handle ~14 spotlights per pixel, so use flat fill light instead
+      hemiLight.intensity = 1.1;
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    }
+
+    // Precise Spotlighting Function with Warm Tones (Hex 0xffd8a6) over the paintings
+    function addIndividualPaintingSpotlight(x, y, z, rotY, frameHeight) {
+      if (IS_MOBILE) return;
+      var h = frameHeight || 2.0;
+      var offset = 0.35;
+      var lightX = x;
+      var lightZ = z;
+
+      if (Math.abs(rotY - 0) < 0.1) { lightZ += offset; }
+      else if (Math.abs(rotY - Math.PI) < 0.1) { lightZ -= offset; }
+      else if (Math.abs(rotY - (-Math.PI / 2)) < 0.1) { lightX -= offset; }
+      else if (Math.abs(rotY - (Math.PI / 2)) < 0.1) { lightX += offset; }
+
+      var lightPosY = y + (h / 2) + 0.3;
+      var light = new THREE.SpotLight(0xffd8a6, 1.8, 8, Math.PI / 6, 0.8, 1.5);
+      light.position.set(lightX, lightPosY, lightZ);
+
+      var targetObj = new THREE.Object3D();
+      targetObj.position.set(x, y, z);
+      scene.add(targetObj);
+      light.target = targetObj;
+      scene.add(light);
+    }
+
+    var floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 512; floorCanvas.height = 512;
+    var fctx = floorCanvas.getContext('2d');
+    var cell = 64, plank = cell / 3;
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        for (var k = 0; k < 3; k++) {
+          var tone = 28 + Math.floor(Math.random() * 18);
+          fctx.fillStyle = 'rgb(' + (tone + 14) + ',' + (tone + 5) + ',' + tone + ')';
+          var horiz = (r + c) % 2 === 0;
+          var px = c * cell + (horiz ? 0 : k * plank), py = r * cell + (horiz ? k * plank : 0);
+          fctx.fillRect(px, py, horiz ? cell : plank, horiz ? plank : cell);
+          fctx.strokeStyle = 'rgba(0,0,0,0.55)'; fctx.lineWidth = 1.5;
+          fctx.strokeRect(px, py, horiz ? cell : plank, horiz ? plank : cell);
+        }
+      }
+    }
+    var floorTexture = new THREE.CanvasTexture(floorCanvas);
+    floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
+    floorTexture.anisotropy = Math.min(IS_MOBILE ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
+    floorTexture.repeat.set(6, 4);
+
+    var floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 16),
+      new THREE.MeshStandardMaterial({ map: floorTexture, roughness: 0.3, metalness: 0.05 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    function generateMarbleTexture() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1024; canvas.height = 1024;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ebe9e1';
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      for (var i = 0; i < 28; i++) {
+        var grad = ctx.createRadialGradient(
+          Math.random() * 1024, Math.random() * 1024, 10,
+          Math.random() * 1024, Math.random() * 1024, 280
+        );
+        grad.addColorStop(0, 'rgba(200, 195, 185, 0.25)');
+        grad.addColorStop(1, 'rgba(235, 233, 225, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 1024);
+      }
+
+      function drawVein(startX, startY, length, strokeColor, lineWidth) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        var x = startX, y = startY;
+        for (var j = 0; j < length; j++) {
+          x += (Math.random() - 0.5) * 16 + 2;
+          y += (Math.random() - 0.45) * 14;
+          ctx.lineTo(x, y);
+          if (Math.random() < 0.04 && lineWidth > 1) {
+            drawVein(x, y, length / 2, strokeColor, lineWidth * 0.6);
+          }
+        }
+        ctx.stroke();
+      }
+
+      for (var i = 0; i < 18; i++) drawVein(Math.random() * 1024, Math.random() * 1024, 90, 'rgba(105, 110, 115, 0.35)', 3.2);
+      for (var i = 0; i < 10; i++) drawVein(Math.random() * 1024, Math.random() * 1024, 60, 'rgba(150, 140, 125, 0.22)', 1.8);
+
+      var texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      return texture;
+    }
+
+    var wallHeight = 8.4;
+    var marbleTex = generateMarbleTexture();
+    var plasterCanvas = document.createElement('canvas');
+    plasterCanvas.width = plasterCanvas.height = 512;
+    var pctx = plasterCanvas.getContext('2d');
+    pctx.fillStyle = '#3a3d41'; pctx.fillRect(0, 0, 512, 512);
+    for (var n = 0; n < 9000; n++) {
+      var g = 50 + Math.floor(Math.random() * 22);
+      pctx.fillStyle = 'rgba(' + g + ',' + (g + 2) + ',' + (g + 6) + ',0.22)';
+      pctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+    var plasterTex = new THREE.CanvasTexture(plasterCanvas);
+    plasterTex.wrapS = plasterTex.wrapT = THREE.RepeatWrapping;
+    var longWallTex = plasterTex.clone(); longWallTex.repeat.set(8, 3); longWallTex.needsUpdate = true;
+    var shortWallTex = plasterTex.clone(); shortWallTex.repeat.set(5, 3); shortWallTex.needsUpdate = true;
+    var marbleMatLong = new THREE.MeshStandardMaterial({ map: longWallTex, roughness: 0.92, metalness: 0 });
+    var marbleMatShort = new THREE.MeshStandardMaterial({ map: shortWallTex, roughness: 0.92, metalness: 0 });
+
+    // NORTH WALL
+    var northMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, wallHeight), marbleMatLong);
+    northMesh.position.set(0, wallHeight/2, -8);
+    scene.add(northMesh);
+
+    // SOUTH WALL
+    var southMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, wallHeight), marbleMatLong);
+    southMesh.position.set(0, wallHeight/2, 8);
+    southMesh.rotation.y = Math.PI;
+    scene.add(southMesh);
+    
+    // EAST WALL
+    var eastWall = new THREE.Mesh(new THREE.PlaneGeometry(16, wallHeight), marbleMatShort);
+    eastWall.position.set(12, wallHeight / 2, 0);
+    eastWall.rotation.y = -Math.PI / 2;
+    scene.add(eastWall);
+
+    // WEST WALL (Entrance Door Wall)
+    var westWall = new THREE.Mesh(new THREE.PlaneGeometry(16, wallHeight), marbleMatShort);
+    westWall.position.set(-12, wallHeight / 2, 0);
+    westWall.rotation.y = Math.PI / 2;
+    scene.add(westWall);
+
+    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85 }));
+    ceiling.position.set(0, wallHeight, 0);
+    ceiling.rotation.x = Math.PI / 2;
+    scene.add(ceiling);
+
+    // Central skylight, as in the Orsay Impressionist gallery
+    var skylight = new THREE.Mesh(new THREE.PlaneGeometry(10, 4.4), new THREE.MeshBasicMaterial({ color: 0xf2f6ff }));
+    skylight.position.set(0, wallHeight - 0.02, 0);
+    skylight.rotation.x = Math.PI / 2;
+    scene.add(skylight);
+    var skyLight = new THREE.SpotLight(0xdfe9ff, 1.1, 30, Math.PI / 2.4, 0.9, 1);
+    skyLight.position.set(0, wallHeight - 0.4, 0);
+    skyLight.target.position.set(0, 0, 0);
+    scene.add(skyLight); scene.add(skyLight.target);
+
+    var stoneMat = new THREE.MeshStandardMaterial({ color: 0x8d887e, roughness: 0.8 });
+    var darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.6 });
+    function addBox(w, h, d, x, y, z, mat) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); scene.add(m); return m;
+    }
+    // skylight frame and mullions
+    addBox(10.3, 0.12, 0.15, 0, wallHeight - 0.06, 2.25, stoneMat);
+    addBox(10.3, 0.12, 0.15, 0, wallHeight - 0.06, -2.25, stoneMat);
+    addBox(0.15, 0.12, 4.5, 5.1, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.15, 0.12, 4.5, -5.1, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.08, 0.1, 4.4, -1.7, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.08, 0.1, 4.4, 1.7, wallHeight - 0.06, 0, stoneMat);
+    // baseboards (west wall split around the door) and stone cornice
+    addBox(24, 0.35, 0.08, 0, 0.175, -7.96, darkTrimMat);
+    addBox(24, 0.35, 0.08, 0, 0.175, 7.96, darkTrimMat);
+    addBox(0.08, 0.35, 16, 11.96, 0.175, 0, darkTrimMat);
+    addBox(0.08, 0.35, 6.6, -11.96, 0.175, -4.7, darkTrimMat);
+    addBox(0.08, 0.35, 6.6, -11.96, 0.175, 4.7, darkTrimMat);
+    addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, -7.9, stoneMat);
+    addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, 7.9, stoneMat);
+    addBox(0.2, 0.4, 16, 11.9, wallHeight - 0.2, 0, stoneMat);
+    addBox(0.2, 0.4, 16, -11.9, wallHeight - 0.2, 0, stoneMat);
+
+    function makeBench(x, z, rotY) {
+      var g = new THREE.Group();
+      var base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 3.4), stoneMat); base.position.y = 0.21;
+      var top = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 3.3), darkTrimMat); top.position.y = 0.46;
+      g.add(base, top); g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+    }
+    makeBench(8.4, 0, 0);
+    makeBench(0, 5.6, Math.PI / 2);
+
+    function buildColumns() {
+      var colMat = new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.3, metalness: 0.05 });
+      var colGeom = new THREE.CylinderGeometry(0.5, 0.6, wallHeight, 16);
+      
+      var xPositions = [-6, 0, 6];
+      var zPositions = [-3.5, 3.5];
+
+      for (var i = 0; i < xPositions.length; i++) {
+        for (var j = 0; j < zPositions.length; j++) {
+          var column = new THREE.Mesh(colGeom, colMat);
+          column.position.set(xPositions[i], wallHeight / 2, zPositions[j]);
+          scene.add(column);
+        }
+      }
+    }
+    buildColumns();
+
+    function buildEntranceDoor() {
+      var doorGroup = new THREE.Group();
+      var woodCanvas = document.createElement('canvas');
+      woodCanvas.width = 512; woodCanvas.height = 1024;
+      var wctx = woodCanvas.getContext('2d');
+      wctx.fillStyle = '#3a2416'; wctx.fillRect(0, 0, 512, 1024);
+      for (var i = 0; i < 400; i++) {
+        wctx.fillStyle = Math.random() > 0.5 ? 'rgba(42, 25, 14, 0.4)' : 'rgba(75, 48, 30, 0.3)';
+        wctx.fillRect(Math.random() * 512, 0, Math.random() * 4 + 1, 1024);
+      }
+      var woodTexture = new THREE.CanvasTexture(woodCanvas);
+      var woodMat = new THREE.MeshStandardMaterial({ map: woodTexture, roughness: 0.65 });
+      var frameMat = new THREE.MeshStandardMaterial({ color: 0x1f140c, roughness: 0.7 });
+      var handleMat = new THREE.MeshStandardMaterial({ color: 0x8b6528, roughness: 0.35, metalness: 0.8 });
+
+      doorGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.65), frameMat));
+      var leftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.75, 1.25), woodMat); leftDoor.position.set(0.02, 0, -0.63);
+      var rightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.75, 1.25), woodMat); rightDoor.position.set(0.02, 0, 0.63);
+      doorGroup.add(leftDoor, rightDoor);
+
+      var hGeom = new THREE.CylinderGeometry(0.02, 0.02, 0.45);
+      var leftHandle = new THREE.Mesh(hGeom, handleMat); leftHandle.position.set(0.09, -0.1, -0.12);
+      var rightHandle = new THREE.Mesh(hGeom, handleMat); rightHandle.position.set(0.09, -0.1, 0.12);
+      doorGroup.add(leftHandle, rightHandle);
+
+      doorGroup.position.set(-11.92, 2.42, 0);
+      scene.add(doorGroup);
+
+      addIndividualPaintingSpotlight(-11.92, 2.42, 0, Math.PI / 2, 4.85);
+    }
+    buildEntranceDoor();
+
+    var raycaster = new THREE.Raycaster();
+    var interactables = [];
+    var currentAudio = null;
+    var currentTargetId = null;
+    // One shared audio element, unlocked by the first tap (phones block autoplay otherwise)
+    var sharedAudio = new Audio();
+    var SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    // Background music playlist (loops through the tracks)
+    var MUSIC = ['./audio/music-1.mp3', './audio/music-2.mp3', './audio/music-3.mp3'];
+    var musicIdx = 0, musicOn = true;
+    var bgMusic = new Audio();
+    bgMusic.volume = 0.35;
+    bgMusic.addEventListener('ended', function() {
+      musicIdx = (musicIdx + 1) % MUSIC.length;
+      bgMusic.src = MUSIC[musicIdx];
+      if (musicOn) bgMusic.play().catch(function() {});
+    });
+    function startMusic() {
+      if (!bgMusic.getAttribute('src')) bgMusic.src = MUSIC[0];
+      if (musicOn) bgMusic.play().catch(function() {});
+    }
+    var musicBtn = document.getElementById('music-btn');
+    function toggleMusic() {
+      musicOn = !musicOn;
+      if (musicOn) startMusic(); else bgMusic.pause();
+      musicBtn.textContent = musicOn ? '♪ Music on' : '♪ Music off';
+    }
+    musicBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleMusic(); });
+    window.addEventListener('keydown', function(e) { if (e.code === 'KeyM' && active) toggleMusic(); });
+
+    function unlockAudio() {
+      startMusic();
+      try {
+        sharedAudio.src = SILENT_WAV;
+        var pr = sharedAudio.play();
+        if (pr && pr.then) pr.then(function() { if (!currentAudio) sharedAudio.pause(); }).catch(function() {});
+      } catch (e) {}
+    }
+    var textureLoader = new THREE.TextureLoader();
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xb08d4a, roughness: 0.4, metalness: 0.65 });
+
+    function makePlaque(title, desc) {
+      var c = document.createElement('canvas'); c.width = 320; c.height = 200;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ece8df'; x.fillRect(0, 0, 320, 200);
+      x.fillStyle = '#1c1b19'; x.font = 'bold 30px Georgia, serif'; x.fillText(title, 20, 58);
+      x.fillStyle = '#4a463f'; x.font = 'italic 22px Georgia, serif';
+      var words = desc.split(' '), line = '', y = 100;
+      for (var i = 0; i < words.length; i++) {
+        var test = line + words[i] + ' ';
+        if (x.measureText(test).width > 280 && line) { x.fillText(line, 20, y); line = words[i] + ' '; y += 28; }
+        else line = test;
+      }
+      x.fillText(line, 20, y);
+      var t = new THREE.CanvasTexture(c);
+      return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45, roughness: 0.9 });
+    }
+
+    function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
+      var group = new THREE.Group();
+      
+      var canvasMat = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
+      if (imageSrc) {
+        textureLoader.load(imageSrc, function(tex) {
+          tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          // Unlit material so the artwork shows its true colours
+          canvasMesh.material = new THREE.MeshBasicMaterial({ map: tex, toneMapped: false });
+        });
+      }
+
+      var canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat);
+      group.add(canvasMesh);
+
+      var ft = 0.1;
+      [[w + ft * 2, ft, 0, h / 2 + ft / 2], [w + ft * 2, ft, 0, -h / 2 - ft / 2]].forEach(function(b) {
+        var bar = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], 0.09), goldMat); bar.position.set(b[2], b[3], 0.035); group.add(bar);
+      });
+      [-1, 1].forEach(function(sd) {
+        var bar = new THREE.Mesh(new THREE.BoxGeometry(ft, h, 0.09), goldMat); bar.position.set(sd * (w / 2 + ft / 2), 0, 0.035); group.add(bar);
+      });
+      if (id !== 'east_tl' && id !== 'east_ml' && id !== 'east_tr') {
+        var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), makePlaque(pieceTitle, description));
+        plaque.position.set(0, -h / 2 - ft - 0.24, 0.01); group.add(plaque);
+      }
+
+      group.position.set(x, y, z);
+      group.rotation.y = rotY;
+
+      canvasMesh.userData = {
+        id: id,
+        artist: activeArtist,
+        title: pieceTitle,
+        desc: description,
+        imgSrc: imageSrc || '',
+        audioSrc: audioSrc
+      };
+      scene.add(group);
+      interactables.push(canvasMesh);
+
+      addIndividualPaintingSpotlight(x, y, z, rotY, h);
+    }
+
+    // --- ARTWORKS ---
+    // Edit titles and descriptions below. ARTIST_NAME (set near the top of the script) shows in the inspect view.
+    function hang(id, x, y, z, rotY, w, aspect, title, desc, file) {
+      createArtwork(id, x, y, z, rotY, w, w / aspect, title, desc, './images/' + file, '');
+    }
+
+    // East wall: main piece, first thing visitors see
+    hang('art_3', 11.95, 4.3, 0.0, -Math.PI / 2, 3.8, 0.7694, 'UNTITLED 3', '', 'art-03.jpg');
+
+    // North wall
+    hang('art_2', -7.0, 2.8, -7.95, 0, 2.2, 0.7728, 'UNTITLED 2', '', 'art-02.jpg');
+    hang('art_1', 0.0, 3.0, -7.95, 0, 2.8, 0.7406, 'UNTITLED 1', '', 'art-01.jpg');
+    hang('art_4', 7.0, 2.8, -7.95, 0, 2.2, 0.75, 'UNTITLED 4', '', 'art-04.jpg');
+
+    // South wall
+    hang('art_5', -7.0, 2.8, 7.95, Math.PI, 2.2, 0.75, 'UNTITLED 5', '', 'art-05.jpg');
+    hang('art_6', 7.0, 2.8, 7.95, Math.PI, 2.2, 0.75, 'UNTITLED 6', '', 'art-06.jpg');
+
+    // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
+    var eulerY = -Math.PI / 2;
+    var eulerX = 0;
+    var moveInput = { forward: 0, right: 0 };
+    var keys = {};
+
+    window.addEventListener('keydown', function(e) {
+      if (e.code === 'KeyI' && currentLookAtTarget && active) {
+        toggleInspectMode();
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener('keyup', function(e) { keys[e.code] = false; });
+
+    window.addEventListener('mousemove', function(e) {
+      if (!active || isMobileMode || isInspecting) return;
+      if (document.pointerLockElement === document.body) {
+        eulerY -= e.movementX * 0.002;
+        eulerX -= e.movementY * 0.002;
+        eulerX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, eulerX));
+      }
+    });
+
+    function toggleInspectMode() {
+      if (!currentLookAtTarget) return;
+      isInspecting = !isInspecting;
+      if (isInspecting) {
+        if (!isMobileMode) document.exitPointerLock();
+        inspectTitle.textContent = currentLookAtTarget.title;
+        inspectImg.src = currentLookAtTarget.imgSrc || '';
+        document.querySelector('.audio-player-bar').style.display = currentLookAtTarget.audioSrc ? '' : 'none';
+        inspectModal.classList.add('visible');
+        navInstructions.classList.add('hidden');
+      } else {
+        inspectModal.classList.remove('visible');
+        if (!isMobileMode) {
+          navInstructions.classList.remove('hidden');
+          document.body.requestPointerLock();
+        }
+      }
+    }
+
+    inspectActionBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (currentLookAtTarget) toggleInspectMode();
+    });
+
+    modalCloseBtn.addEventListener('click', function() {
+      if (isInspecting) toggleInspectMode();
+    });
+
+    modalAudioBtn.addEventListener('click', function() {
+      if (currentLookAtTarget && currentLookAtTarget.audioSrc) {
+        if (sharedAudio.paused) {
+          sharedAudio.play().catch(function(){});
+          modalAudioBtn.textContent = '❚❚';
+        } else {
+          sharedAudio.pause();
+          modalAudioBtn.textContent = '▶';
+        }
+      }
+    });
+
+    var touchMoveId = null, touchLookId = null;
+    var lookStartX = 0, lookStartY = 0;
+
+    window.addEventListener('touchstart', function(e) {
+      if (!active || !isMobileMode || isInspecting) return;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.clientX < window.innerWidth / 2 && touchMoveId === null) {
+          touchMoveId = t.identifier;
+          handleJoystick(t);
+        } else if (t.clientX >= window.innerWidth / 2 && touchLookId === null) {
+          touchLookId = t.identifier;
+          lookStartX = t.clientX; lookStartY = t.clientY;
+        }
+      }
+    });
+
+    window.addEventListener('touchmove', function(e) {
+      if (!active || !isMobileMode || isInspecting) return;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.identifier === touchMoveId) {
+          handleJoystick(t);
+        } else if (t.identifier === touchLookId) {
+          var dx = t.clientX - lookStartX;
+          var dy = t.clientY - lookStartY;
+          eulerY -= dx * 0.004;
+          eulerX -= dy * 0.004;
+          eulerX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, eulerX));
+          lookStartX = t.clientX; lookStartY = t.clientY;
+        }
+      }
+    });
+
+    var resetTouch = function(t) {
+      if (t.identifier === touchMoveId) {
+        touchMoveId = null; moveInput.forward = 0; moveInput.right = 0;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+      } else if (t.identifier === touchLookId) {
+        touchLookId = null;
+      }
+    };
+    window.addEventListener('touchend', function(e) { for (var i = 0; i < e.changedTouches.length; i++) resetTouch(e.changedTouches[i]); });
+    window.addEventListener('touchcancel', function(e) { for (var i = 0; i < e.changedTouches.length; i++) resetTouch(e.changedTouches[i]); });
+
+    function handleJoystick(touch) {
+      var rect = joystickZone.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var dx = touch.clientX - cx, dy = touch.clientY - cy;
+      var dist = Math.hypot(dx, dy), maxRadius = 38;
+      if (dist > maxRadius) { dx = (dx / dist) * maxRadius; dy = (dy / dist) * maxRadius; }
+      joystickKnob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+      moveInput.right = dx / maxRadius;
+      moveInput.forward = -dy / maxRadius;
+    }
+
+    // ---- visitor logic start ----
+    var visitors = [];
+    var VIEW_SPOTS = [
+      { x: 7.2, z: 0, fx: 11.95, fz: 0 },
+      { x: 0, z: -5.2, fx: 0, fz: -7.95 },
+      { x: -7, z: -5.2, fx: -7, fz: -7.95 },
+      { x: 7, z: -5.2, fx: 7, fz: -7.95 },
+      { x: -7, z: 4.8, fx: -7, fz: 7.95 },
+      { x: 7, z: 4.8, fx: 7, fz: 7.95 }
+    ];
+    var COLUMNS = [[-6, -3.5], [-6, 3.5], [0, -3.5], [0, 3.5], [6, -3.5], [6, 3.5]];
+    var BENCHES = [[7.9, -1.75, 8.9, 1.75], [-1.75, 5.15, 1.75, 6.05]];
+
+    function resolveObstacles(p) {
+      COLUMNS.forEach(function(c) {
+        var dx = p.x - c[0], dz = p.z - c[1], d = Math.hypot(dx, dz), min = 1.0;
+        if (d < min) {
+          if (d < 0.001) { dx = 1; dz = 0; d = 1; }
+          p.x = c[0] + dx / d * min; p.z = c[1] + dz / d * min;
+        }
+      });
+      BENCHES.forEach(function(r) {
+        var m = 0.35;
+        if (p.x > r[0] - m && p.x < r[2] + m && p.z > r[1] - m && p.z < r[3] + m) {
+          var dl = p.x - (r[0] - m), dr = (r[2] + m) - p.x, dt = p.z - (r[1] - m), db = (r[3] + m) - p.z;
+          var mn = Math.min(dl, dr, dt, db);
+          if (mn === dl) p.x = r[0] - m; else if (mn === dr) p.x = r[2] + m;
+          else if (mn === dt) p.z = r[1] - m; else p.z = r[3] + m;
+        }
+      });
+      p.x = Math.max(-11, Math.min(11, p.x));
+      p.z = Math.max(-7, Math.min(7, p.z));
+    }
+
+    function pickTarget(v) {
+      if (Math.random() < 0.65) {
+        var s = VIEW_SPOTS[Math.floor(Math.random() * VIEW_SPOTS.length)];
+        v.target = { x: s.x + (Math.random() - 0.5) * 1.2, z: s.z + (Math.random() - 0.5) * 1.2, face: { x: s.fx, z: s.fz } };
+      } else {
+        v.target = { x: -10.5 + Math.random() * 21, z: -6.5 + Math.random() * 13, face: null };
+      }
+      resolveObstacles(v.target);
+      v.travel = 0;
+    }
+
+    function turnTo(v, dx, dz, dt) {
+      var want = Math.atan2(dx, dz);
+      var diff = want - v.g.rotation.y;
+      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
+      v.g.rotation.y += diff * Math.min(1, dt * 6);
+    }
+
+    function updateVisitors(dt) {
+      visitors.forEach(function(v) {
+        var p = v.g.position;
+        if (v.wait > 0) {
+          v.wait -= dt;
+          if (v.face) turnTo(v, v.face.x - p.x, v.face.z - p.z, dt);
+          if (v.wait <= 0) pickTarget(v);
+        } else {
+          var dx = v.target.x - p.x, dz = v.target.z - p.z, d = Math.hypot(dx, dz);
+          v.travel += dt;
+          if (d < 0.15 || v.travel > 14) {
+            v.wait = v.target.face ? 4 + Math.random() * 5 : 0.5 + Math.random() * 1.5;
+            v.face = v.target.face;
+            v.travel = 0;
+          } else {
+            turnTo(v, dx, dz, dt);
+            var step = Math.min(d, 1.5 * dt);
+            p.x += dx / d * step; p.z += dz / d * step;
+            v.walk += dt * 8;
+            resolveObstacles(p);
+          }
+        }
+        v.body.position.y = v.wait > 0 ? 0 : Math.abs(Math.sin(v.walk)) * 0.04;
+      });
+    }
+    // ---- visitor logic end ----
+
+    function makeNameTag(name) {
+      var c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      var x = c.getContext('2d');
+      x.fillStyle = 'rgba(18,18,22,0.85)'; x.fillRect(0, 0, 256, 64);
+      x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = 2; x.strokeRect(1, 1, 254, 62);
+      x.fillStyle = '#f5f4ef'; x.font = '28px sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(name, 128, 34);
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(1.1, 0.275, 1);
+      sp.position.set(0, 1.95, 0);
+      return sp;
+    }
+
+    var mannequinGeo = {
+      body: new THREE.CylinderGeometry(0.26, 0.3, 1.1, 14),
+      shoulders: new THREE.SphereGeometry(0.27, 14, 10),
+      head: new THREE.SphereGeometry(0.17, 14, 12),
+      visor: new THREE.BoxGeometry(0.2, 0.07, 0.1)
+    };
+    var visorMat = new THREE.MeshLambertMaterial({ color: 0xe8e4d8 });
+
+    function makeMannequin(name, color, x, z) {
+      var g = new THREE.Group();
+      var body = new THREE.Group();
+      var mat = new THREE.MeshLambertMaterial({ color: color });
+      var torso = new THREE.Mesh(mannequinGeo.body, mat); torso.position.y = 0.55;
+      var sh = new THREE.Mesh(mannequinGeo.shoulders, mat); sh.position.y = 1.1; sh.scale.set(1, 0.6, 1);
+      var head = new THREE.Mesh(mannequinGeo.head, mat); head.position.y = 1.42;
+      var visor = new THREE.Mesh(mannequinGeo.visor, visorMat); visor.position.set(0, 1.44, 0.15);
+      body.add(torso, sh, head, visor);
+      g.add(body);
+      g.add(makeNameTag(name));
+      g.position.set(x, 0, z);
+      g.rotation.y = Math.random() * Math.PI * 2;
+      scene.add(g);
+      var v = { g: g, body: body, wait: 0, walk: Math.random() * 6, face: null, travel: 0, target: null };
+      pickTarget(v);
+      visitors.push(v);
+    }
+
+    if (DEMO_VISITORS) {
+      makeMannequin('Ada', 0x7F77DD, -6, -5);
+      makeMannequin('Chidi', 0xD85A30, -3, 2);
+      makeMannequin('Zainab', 0x1D9E75, 3, -1.5);
+      makeMannequin('Tunde', 0xBA7517, 5, 5);
+      makeMannequin('Ngozi', 0x378ADD, 9, -4);
+      visitorHud.innerHTML = '<i></i>' + (visitors.length + 1) + ' in gallery (demo)';
+    }
+
+    var clock = new THREE.Clock();
+    var forwardVec = new THREE.Vector3();
+    var rightVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      var delta = Math.min(clock.getDelta(), 0.1);
+
+      if (active && !isInspecting) {
+        camera.rotation.y = eulerY;
+        camera.rotation.x = eulerX;
+
+        var f = moveInput.forward;
+        var r = moveInput.right;
+        if (!isMobileMode) {
+          f = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+          r = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        }
+
+        camera.getWorldDirection(forwardVec);
+        forwardVec.y = 0; forwardVec.normalize();
+        rightVec.crossVectors(camera.up, forwardVec).negate();
+
+        var speed = 3.8 * delta;
+        camera.position.addScaledVector(forwardVec, f * speed);
+        camera.position.addScaledVector(rightVec, r * speed);
+
+        camera.position.x = Math.max(-11.3, Math.min(11.3, camera.position.x));
+        camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
+
+        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+        var hits = raycaster.intersectObjects(interactables);
+
+        if (hits.length > 0 && hits[0].distance < 7.0) {
+          var hit = hits[0].object;
+          currentLookAtTarget = hit.userData;
+          promptHint.classList.add('visible');
+
+          if (currentTargetId !== hit.userData.id) {
+            sharedAudio.pause();
+            currentTargetId = hit.userData.id;
+            if (hit.userData.audioSrc) {
+              currentAudio = sharedAudio;
+              sharedAudio.src = hit.userData.audioSrc;
+              sharedAudio.play().catch(function() {});
+
+              audioArtistText.textContent = hit.userData.artist;
+              audioTitleText.textContent = hit.userData.title;
+              audioUi.classList.add('visible');
+            } else {
+              currentAudio = null;
+            }
+          }
+        } else {
+          currentLookAtTarget = null;
+          promptHint.classList.remove('visible');
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+            audioUi.classList.remove('visible');
+          }
+          currentTargetId = null;
+        }
+
+        if (currentAudio && !currentAudio.paused && currentAudio.duration) {
+          var pct = (currentAudio.currentTime / currentAudio.duration) * 100;
+          trackProgress.style.width = pct + '%';
+          var mins = Math.floor(currentAudio.currentTime / 60);
+          var secs = Math.floor(currentAudio.currentTime % 60);
+          audioTimeDisplay.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+      }
+
+      if (DEMO_VISITORS) updateVisitors(delta);
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', function() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>
