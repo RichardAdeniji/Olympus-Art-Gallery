@@ -487,7 +487,28 @@
     @keyframes tutKnob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0, -24px); } 75% { transform: translate(0, 24px); } }
     @keyframes tutDrag { 0%, 100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
   
-    #visitor-hud {
+    #now-playing {
+      position: absolute;
+      top: 70px;
+      right: 25px;
+      background: rgba(18, 18, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: #f5f4ef;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      max-width: 220px;
+    }
+    #now-playing.visible { opacity: 1; transform: translateY(0); }
+    .np-label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: #9a968a; margin-bottom: 4px; }
+    .np-title { font-size: 1rem; letter-spacing: 1px; }
+    .np-artist { font-size: 0.8rem; color: #cfcabd; letter-spacing: 1px; margin-top: 2px; }
+
+    #music-btn {
       position: absolute;
       top: 25px;
       right: 25px;
@@ -500,29 +521,7 @@
       letter-spacing: 1px;
       z-index: 20;
       display: none;
-      pointer-events: none;
-    }
-    #music-btn {
-      position: absolute;
-      top: 70px;
-      right: 25px;
-      background: rgba(18, 18, 22, 0.85);
-      border: 1px solid rgba(255, 255, 255, 0.12);
-      border-radius: 20px;
-      padding: 8px 14px;
-      color: #f5f4ef;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
-      z-index: 20;
-      display: none;
       cursor: pointer;
-    }
-    #visitor-hud i {
-      display: inline-block;
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-      margin-right: 8px;
     }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
@@ -530,8 +529,12 @@
 </head>
 <body>
   <div id="err" style="display:none;position:absolute;left:10px;right:10px;top:10px;z-index:100;background:#5a1111;color:#fff;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px"></div>
-  <div id="visitor-hud"></div>
-  <button id="music-btn">♪ Music on</button>
+    <button id="music-btn">♪ Music on</button>
+  <div id="now-playing">
+    <div class="np-label">Now playing</div>
+    <div class="np-title" id="np-title"></div>
+    <div class="np-artist" id="np-artist"></div>
+  </div>
   <div id="crosshair"></div>
 
   <!-- Top-Left Navigation Instructions HUD -->
@@ -647,7 +650,6 @@
     var joystickZone = document.getElementById('joystick-zone');
     var joystickKnob = document.getElementById('joystick-knob');
     var tutorial = document.getElementById('tutorial');
-    var visitorHud = document.getElementById('visitor-hud');
     var audioUi = document.getElementById('audio-player-ui');
     var promptHint = document.getElementById('prompt-hint');
     var hintText = document.getElementById('hint-text');
@@ -719,12 +721,12 @@
     function startExperience() {
       overlay.style.display = 'none';
       active = true;
-      if (DEMO_VISITORS) {
-        if (isMobileMode) { visitorHud.style.top = '80px'; visitorHud.style.right = '12px'; }
-        visitorHud.style.display = 'block';
-      }
       musicBtn.style.display = 'block';
-      if (isMobileMode) { musicBtn.style.top = '125px'; musicBtn.style.right = '12px'; }
+      if (isMobileMode) {
+        musicBtn.style.top = '80px'; musicBtn.style.right = '12px';
+        nowPlaying.style.top = '125px'; nowPlaying.style.right = '12px';
+      }
+      startMusic();
     }
 
     document.addEventListener('pointerlockchange', function() {
@@ -1013,9 +1015,14 @@
     // One shared audio element, unlocked by the first tap (phones block autoplay otherwise)
     var sharedAudio = new Audio();
     var SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
-    // Background music playlist (loops through the tracks)
-    var MUSIC = ['./audio/music-1.mp3', './audio/music-2.mp3', './audio/music-3.mp3'];
-    var musicOrder = [], musicPos = 0, musicOn = true;
+    // Background music. Edit the titles and artists here.
+    var TRACKS = [
+      { src: './audio/music-1.mp3', title: 'Nirvana', artist: 'Mavrate' },
+      { src: './audio/music-2.mp3', title: 'Carol', artist: 'Osika' },
+      { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' }
+    ];
+    var MUSIC = TRACKS.map(function(t) { return t.src; });
+    var musicOrder = [], musicPos = 0, musicOn = true, lastAnnounced = null;
     // Random order every visit; no repeats until every track has played
     function shuffleMusic(avoidFirst) {
       musicOrder = MUSIC.slice();
@@ -1026,17 +1033,38 @@
       if (avoidFirst && musicOrder.length > 1 && musicOrder[0] === avoidFirst) musicOrder.push(musicOrder.shift());
       musicPos = 0;
     }
+
+    // "Now playing" popup, shown for 10 seconds whenever a new song starts
+    var nowPlaying = document.getElementById('now-playing');
+    var nowPlayingTimer = null;
+    function announceTrack() {
+      var src = musicOrder[musicPos];
+      if (src === lastAnnounced) return;
+      lastAnnounced = src;
+      var info = TRACKS.filter(function(t) { return t.src === src; })[0];
+      if (!info) return;
+      document.getElementById('np-title').textContent = info.title;
+      document.getElementById('np-artist').textContent = info.artist;
+      nowPlaying.classList.add('visible');
+      clearTimeout(nowPlayingTimer);
+      nowPlayingTimer = setTimeout(function() { nowPlaying.classList.remove('visible'); }, 10000);
+    }
+
     var bgMusic = new Audio();
     bgMusic.volume = 0.35;
+    function playMusic() {
+      var pr = bgMusic.play();
+      if (pr && pr.then) pr.then(announceTrack).catch(function() {});
+    }
     bgMusic.addEventListener('ended', function() {
       musicPos++;
       if (musicPos >= musicOrder.length) shuffleMusic(musicOrder[musicOrder.length - 1]);
       bgMusic.src = musicOrder[musicPos];
-      if (musicOn) bgMusic.play().catch(function() {});
+      if (musicOn) playMusic();
     });
     function startMusic() {
       if (!bgMusic.getAttribute('src')) { shuffleMusic(); bgMusic.src = musicOrder[0]; }
-      if (musicOn) bgMusic.play().catch(function() {});
+      if (musicOn) playMusic();
     }
     var musicBtn = document.getElementById('music-btn');
     function toggleMusic() {
@@ -1048,7 +1076,6 @@
     window.addEventListener('keydown', function(e) { if (e.code === 'KeyM' && active) toggleMusic(); });
 
     function unlockAudio() {
-      startMusic();
       try {
         sharedAudio.src = SILENT_WAV;
         var pr = sharedAudio.play();
@@ -1401,7 +1428,6 @@
       makeMannequin('Zainab', 0x1D9E75, 3, -1.5);
       makeMannequin('Tunde', 0xBA7517, 5, 5);
       makeMannequin('Ngozi', 0x378ADD, 9, -4);
-      visitorHud.innerHTML = '<i></i>' + (visitors.length + 1) + ' in gallery (demo)';
     }
 
     var clock = new THREE.Clock();
