@@ -163,6 +163,27 @@
       padding-bottom: 10px;
     }
 
+    .inspect-artist-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspect-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    .inspect-socials a {
+      color: #cfcabd;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 1px;
+    }
+
     .artist-switcher {
       display: flex;
       gap: 15px;
@@ -543,8 +564,9 @@
     <button class="close-inspect" id="modal-close-btn">✕ Close</button>
     <div class="inspect-container">
       <div class="inspect-header">
-        <div class="artist-switcher">
+        <div class="inspect-artist-block">
           <span class="artist-tab active" id="artist-label">Artist</span>
+          <div class="inspect-socials" id="inspect-socials"></div>
         </div>
         <p class="inspect-title" id="inspect-title">PAINTING 1</p>
       </div>
@@ -646,6 +668,26 @@
     var activeArtist = ARTIST_NAME;
     document.getElementById('artist-label').textContent = ARTIST_NAME;
 
+    // Artists and their social links. Add more entries to a "socials" list whenever you have them.
+    var ARTISTS = {
+      'Artist': { socials: [] },
+      'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] }
+    };
+    var artistLabel = document.getElementById('artist-label');
+    var inspectSocials = document.getElementById('inspect-socials');
+    function showArtist(name) {
+      artistLabel.textContent = name;
+      inspectSocials.innerHTML = '';
+      var info = ARTISTS[name];
+      if (!info) return;
+      info.socials.forEach(function(sc) {
+        var a = document.createElement('a');
+        a.href = sc.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = sc.label;
+        inspectSocials.appendChild(a);
+      });
+    }
+
     document.getElementById('btn-desktop').addEventListener('click', function() {
       isMobileMode = false;
       inspectActionBtn.style.display = 'none';
@@ -699,7 +741,7 @@
     var scene = new THREE.Scene();
     scene.background = new THREE.Color(0x111114);
 
-    var camera = new THREE.PerspectiveCamera(65, window.innerWidth / window.innerHeight, 0.1, 1000);
+    var camera = new THREE.PerspectiveCamera(95, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.rotation.order = 'YXZ';
     
     // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
@@ -1088,9 +1130,11 @@
     createArtwork('painting_1', 11.95, 4.3, 0.0, -Math.PI / 2, 3.8, 6.2, 'UNTITLED 3', '', './images/art-03.jpg', '');
 
     // Flank 1 (Left side, 3 evenly spaced canvases: Top, Middle, Bottom)
-    createArtwork('east_tl', 11.95, 6.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 2', 'Upper left canvas study.', null, './assets/audio/artist1_piece1.mp3');
-    createArtwork('east_ml', 11.95, 4.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 3', 'Middle left canvas study.', null, './assets/audio/artist1_piece1.mp3');
-    createArtwork('east_bl', 11.95, 2.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'PAINTING 4', 'Lower left canvas study.', null, './assets/audio/artist1_piece1.mp3');
+    activeArtist = 'Aka';
+    createArtwork('east_tl', 11.95, 6.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 7', '', './images/aka-01.jpg', '');
+    createArtwork('east_ml', 11.95, 4.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 8', '', './images/aka-02.jpg', '');
+    createArtwork('east_bl', 11.95, 2.3, -3.4, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 9', '', './images/aka-03.jpg', '');
+    activeArtist = ARTIST_NAME;
 
     // Flank 2 (Right side, 2 evenly spaced canvases: Top, Bottom)
     createArtwork('east_tr', 11.95, 5.4, 3.4, -Math.PI / 2, 2.2, 2.0, 'PAINTING 5', 'Upper right canvas study.', null, './assets/audio/artist1_piece1.mp3');
@@ -1135,6 +1179,7 @@
       if (isInspecting) {
         if (!isMobileMode) document.exitPointerLock();
         inspectTitle.textContent = currentLookAtTarget.title;
+        showArtist(currentLookAtTarget.artist);
         inspectImg.src = currentLookAtTarget.imgSrc || '';
         document.querySelector('.audio-player-bar').style.display = currentLookAtTarget.audioSrc ? '' : 'none';
         inspectModal.classList.add('visible');
