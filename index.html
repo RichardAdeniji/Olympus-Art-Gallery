@@ -1335,48 +1335,199 @@
       p.z = Math.max(-7, Math.min(7, p.z));
     }
 
+    // Benches: each seat has an approach point (people stand with their back to the bench, then sit back onto it)
+    var SEATS = [];
+    [-1.0, 0, 1.0].forEach(function(z) { SEATS.push({ x: 8.4, z: z, ax: 9.3, az: z, yaw: Math.PI / 2, face: { x: 11.95, z: z }, occ: null }); });
+    [-1.0, 0, 1.0].forEach(function(x) { SEATS.push({ x: x, z: 5.6, ax: x, az: 4.7, yaw: Math.PI, face: { x: x, z: -7.95 }, occ: null }); });
+    var playerPos = { x: -10, z: 0 };   // updated every frame with the real viewer's position
+
+    function angDiff(a, b) { var d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); }
+    function clampN(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+    function smooth(x) { return x * x * (3 - 2 * x); }
+    function isSeated(v) { return v.state === 'sit' || v.state === 'sitdown' || v.state === 'standup'; }
+
     function pickTarget(v) {
-      if (Math.random() < 0.65) {
-        var s = VIEW_SPOTS[Math.floor(Math.random() * VIEW_SPOTS.length)];
-        v.target = { x: s.x + (Math.random() - 0.5) * 1.2, z: s.z + (Math.random() - 0.5) * 1.2, face: { x: s.fx, z: s.fz } };
-      } else {
-        v.target = { x: -10.5 + Math.random() * 21, z: -6.5 + Math.random() * 13, face: null };
+      if (v.seat && v.seat.occ === v) v.seat.occ = null;
+      v.seat = null;
+      if (Math.random() < 0.22) {
+        var free = SEATS.filter(function(s) { return !s.occ; });
+        if (free.length) {
+          var seat = free[Math.floor(Math.random() * free.length)];
+          seat.occ = v; v.seat = seat;
+          v.target = { x: seat.ax, z: seat.az, face: null, seat: seat };
+          v.state = 'walk'; v.travel = 0;
+          return;
+        }
       }
-      resolveObstacles(v.target);
+      var tries = 0, ok = false;
+      while (!ok && tries++ < 6) {
+        if (Math.random() < 0.65) {
+          var sp = VIEW_SPOTS[Math.floor(Math.random() * VIEW_SPOTS.length)];
+          v.target = { x: sp.x + (Math.random() - 0.5) * 1.2, z: sp.z + (Math.random() - 0.5) * 1.2, face: { x: sp.fx, z: sp.fz } };
+        } else {
+          v.target = { x: -10.5 + Math.random() * 21, z: -6.5 + Math.random() * 13, face: null };
+        }
+        resolveObstacles(v.target);
+        ok = true;
+        for (var i = 0; i < visitors.length; i++) {
+          var o = visitors[i];
+          if (o !== v && o.target && !o.target.seat && Math.hypot(o.target.x - v.target.x, o.target.z - v.target.z) < 1.6) ok = false;
+        }
+      }
+      v.state = 'walk';
       v.travel = 0;
     }
 
-    function turnTo(v, dx, dz, dt) {
-      var want = Math.atan2(dx, dz);
-      var diff = want - v.g.rotation.y;
-      diff = Math.atan2(Math.sin(diff), Math.cos(diff));
-      v.g.rotation.y += diff * Math.min(1, dt * 6);
+    // One visitor: walk with acceleration and smooth turning, stop to look at art, sit on benches,
+    // glance around and notice the viewer. Joint angles follow a real gait cycle.
+    function updateVisitor(v, dt) {
+      var p = v.g.position, j = v.j;
+      v.t += dt;
+      var desiredHead = 0;
+
+      if (v.state === 'walk') {
+        var dx = v.target.x - p.x, dz = v.target.z - p.z, d = Math.hypot(dx, dz);
+        v.travel += dt;
+        var diff = angDiff(v.yaw, Math.atan2(dx, dz));
+        v.yaw += clampN(diff, -3.2 * dt, 3.2 * dt);
+        var desired = Math.min(v.vmax, 0.35 + d * 0.9) * (1 - 0.75 * Math.min(1, Math.abs(diff) / 1.3));
+        v.speed += clampN(desired - v.speed, -2.6 * dt, 1.5 * dt);
+        if (d < 0.2 || v.travel > 14) {
+          if (v.target.seat && d < 0.4) {
+            v.state = 'sitdown'; v.sitP = 0;
+          } else {
+            if (v.seat && v.seat.occ === v) v.seat.occ = null;
+            v.seat = null;
+            v.state = 'stand';
+            v.wait = v.target.face ? 4 + Math.random() * 6 : 0.8 + Math.random() * 2;
+            v.face = v.target.face;
+            v.pose = (v.face && Math.random() < 0.4) ? 'chin' : 'relaxed';
+            v.idleTurn = v.face ? null : v.yaw + (Math.random() - 0.5) * 1.6;
+          }
+        }
+        if (v.target.face && d < 8) {
+          desiredHead = clampN(angDiff(v.yaw, Math.atan2(v.target.face.x - p.x, v.target.face.z - p.z)), -1.0, 1.0);
+        } else {
+          desiredHead = v.glance;
+        }
+      } else if (isSeated(v)) {
+        var s = v.seat;
+        v.speed = 0;
+        if (v.state === 'sitdown') {
+          var yd = angDiff(v.yaw, s.yaw);
+          v.yaw += clampN(yd, -3 * dt, 3 * dt);
+          if (Math.abs(yd) < 0.1) v.sitP = Math.min(1, v.sitP + dt / 1.3);
+          if (v.sitP >= 1) { v.state = 'sit'; v.wait = 8 + Math.random() * 18; v.face = s.face; }
+        } else if (v.state === 'sit') {
+          v.wait -= dt;
+          if (v.wait <= 0) v.state = 'standup';
+        } else {
+          v.sitP = Math.max(0, v.sitP - dt / 1.3);
+        }
+        var e = smooth(v.sitP);
+        p.x = s.ax + (s.x - s.ax) * e;
+        p.z = s.az + (s.z - s.az) * e;
+        desiredHead = clampN(v.glance * 0.6, -0.6, 0.6);
+        if (v.state === 'standup' && v.sitP <= 0) pickTarget(v);   // also frees the seat
+      } else {
+        v.wait -= dt;
+        v.speed = Math.max(0, v.speed - 3 * dt);
+        if (v.face) {
+          var fd = angDiff(v.yaw, Math.atan2(v.face.x - p.x, v.face.z - p.z));
+          if (v.speed < 0.4) v.yaw += clampN(fd, -2.2 * dt, 2.2 * dt);
+          desiredHead = clampN(v.glance * 0.35, -0.3, 0.3);
+        } else {
+          if (v.speed < 0.4 && v.idleTurn !== null) v.yaw += clampN(angDiff(v.yaw, v.idleTurn), -1.2 * dt, 1.2 * dt);
+          desiredHead = v.glance;
+        }
+        if (v.wait <= 0) pickTarget(v);
+      }
+
+      // notice the real viewer: look at them when they come close
+      if (v.state !== 'sitdown' && v.state !== 'standup') {
+        var qx = playerPos.x - p.x, qz = playerPos.z - p.z;
+        if (Math.hypot(qx, qz) < 3.5) {
+          var pa = angDiff(v.yaw, Math.atan2(qx, qz));
+          if (Math.abs(pa) < 1.8) desiredHead = clampN(pa, -1.1, 1.1);
+        }
+      }
+
+      // occasional glance to the side
+      v.glanceT -= dt;
+      if (v.glanceT <= 0) {
+        if (v.glance !== 0) { v.glance = 0; v.glanceT = 2 + Math.random() * 4; }
+        else { v.glance = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.5); v.glanceT = 0.8 + Math.random() * 1.2; }
+      }
+
+      // move along the direction the body is facing
+      if (v.speed > 0.001) {
+        p.x += Math.sin(v.yaw) * v.speed * dt;
+        p.z += Math.cos(v.yaw) * v.speed * dt;
+        v.phase += v.speed * dt / 1.4 * Math.PI * 2;   // one full leg cycle = 1.4 m
+        resolveObstacles(p);
+      }
+      v.g.rotation.y = v.yaw;
+
+      // joint targets (rotation.x: positive swings a limb backward, negative forward)
+      var a = clampN(v.speed / 1.3, 0, 1), ph = v.phase, sn = Math.sin(ph), cs = Math.cos(ph);
+      var moving = v.speed > 0.15;
+      var T = {};
+      if (moving) {
+        T.tl = sn * 0.6 * a;                                   T.tr = -sn * 0.6 * a;
+        T.sl = Math.max(0, -Math.cos(ph - 0.3)) * 0.95 * a;    T.sr = Math.max(0, Math.cos(ph - 0.3)) * 0.95 * a;
+        T.al = -sn * 0.55 * a;                                 T.ar = sn * 0.55 * a;
+        T.fl = -(0.15 + 0.3 * a);                              T.fr = -(0.15 + 0.3 * a);
+        T.torsoY = -sn * 0.14 * a;
+        T.torsoZ = sn * 0.04 * a;
+        T.torsoX = 0.05 * a;                                   // slight forward lean while walking
+        T.bob = 0.03 * cs * cs * a;
+        T.headX = -0.04;
+      } else {
+        var shift = Math.sin(v.t * 0.4) * 0.04;
+        T.tl = shift; T.tr = -shift; T.sl = 0.03; T.sr = 0.03;
+        if (v.pose === 'chin') { T.ar = -0.95; T.fr = -2.0; T.al = -0.45; T.fl = -1.45; }
+        else { T.al = 0.05; T.ar = 0.05; T.fl = -0.12; T.fr = -0.12; }
+        T.torsoY = Math.sin(v.t * 0.3) * 0.03;
+        T.torsoZ = shift * 0.5;
+        T.torsoX = 0;
+        T.bob = 0;
+        T.headX = v.face ? -0.1 : 0;
+      }
+      if (v.sitP > 0) {
+        // blend into the seated pose: thighs forward, shins down, hands resting on the lap
+        var e2 = smooth(v.sitP), r = 1 - e2;
+        T.tl = T.tl * r - 1.35 * e2;   T.tr = T.tr * r - 1.35 * e2;
+        T.sl = T.sl * r + 1.4 * e2;    T.sr = T.sr * r + 1.4 * e2;
+        T.al = T.al * r - 0.5 * e2;    T.ar = T.ar * r - 0.5 * e2;
+        T.fl = T.fl * r - 1.1 * e2;    T.fr = T.fr * r - 1.1 * e2;
+        T.bob = -0.35 * e2;
+        T.torsoX = 0.3 * Math.sin(v.sitP * Math.PI) + 0.05 * e2;   // lean forward while sitting down / standing up
+      }
+      var k = 1 - Math.exp(-(moving ? 22 : (v.sitP > 0 ? 12 : 6)) * dt);
+      for (var key in T) j[key] += (T[key] - j[key]) * k;
+      j.headY += (desiredHead - j.headY) * (1 - Math.exp(-7 * dt));
+      j.breath = Math.sin(v.t * 1.7) * 0.012;
+      if (v.apply) v.apply(v);
     }
 
     function updateVisitors(dt) {
-      visitors.forEach(function(v) {
-        var p = v.g.position;
-        if (v.wait > 0) {
-          v.wait -= dt;
-          if (v.face) turnTo(v, v.face.x - p.x, v.face.z - p.z, dt);
-          if (v.wait <= 0) pickTarget(v);
-        } else {
-          var dx = v.target.x - p.x, dz = v.target.z - p.z, d = Math.hypot(dx, dz);
-          v.travel += dt;
-          if (d < 0.15 || v.travel > 14) {
-            v.wait = v.target.face ? 4 + Math.random() * 5 : 0.5 + Math.random() * 1.5;
-            v.face = v.target.face;
-            v.travel = 0;
-          } else {
-            turnTo(v, dx, dz, dt);
-            var step = Math.min(d, 1.5 * dt);
-            p.x += dx / d * step; p.z += dz / d * step;
-            v.walk += dt * 8;
-            resolveObstacles(p);
+      dt = Math.min(dt, 0.05);
+      visitors.forEach(function(v) { updateVisitor(v, dt); });
+      // keep people from walking through each other (seated people stay put)
+      for (var i = 0; i < visitors.length; i++) {
+        for (var m = i + 1; m < visitors.length; m++) {
+          var A = visitors[i].g.position, B = visitors[m].g.position;
+          var dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+          if (d < 0.85 && d > 0.001) {
+            var aS = isSeated(visitors[i]), bS = isSeated(visitors[m]);
+            if (aS && bS) continue;
+            var push = 0.85 - d, nx = dx / d, nz = dz / d;
+            var fa = bS ? 1 : (aS ? 0 : 0.5), fb = aS ? 1 : (bS ? 0 : 0.5);
+            if (fa) { A.x -= nx * push * fa; A.z -= nz * push * fa; resolveObstacles(A); }
+            if (fb) { B.x += nx * push * fb; B.z += nz * push * fb; resolveObstacles(B); }
           }
         }
-        v.body.position.y = v.wait > 0 ? 0 : Math.abs(Math.sin(v.walk)) * 0.04;
-      });
+      }
     }
     // ---- visitor logic end ----
 
@@ -1391,35 +1542,146 @@
       x.fillText(name, 128, 34);
       var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
       sp.scale.set(1.1, 0.275, 1);
-      sp.position.set(0, 1.95, 0);
+      sp.position.set(0, 2.05, 0);
       return sp;
     }
 
-    var mannequinGeo = {
-      body: new THREE.CylinderGeometry(0.26, 0.3, 1.1, 14),
-      shoulders: new THREE.SphereGeometry(0.27, 14, 10),
-      head: new THREE.SphereGeometry(0.17, 14, 12),
-      visor: new THREE.BoxGeometry(0.2, 0.07, 0.1)
+    var G = {
+      pelvis: new THREE.SphereGeometry(0.17, 12, 8),
+      torso: new THREE.CylinderGeometry(0.17, 0.14, 0.5, 14),
+      shoulders: new THREE.SphereGeometry(0.2, 12, 8),
+      neck: new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8),
+      head: new THREE.SphereGeometry(0.115, 14, 12),
+      visor: new THREE.BoxGeometry(0.14, 0.04, 0.06),
+      upperArm: new THREE.CylinderGeometry(0.045, 0.04, 0.3, 8),
+      foreArm: new THREE.CylinderGeometry(0.04, 0.032, 0.28, 8),
+      hand: new THREE.SphereGeometry(0.04, 8, 6),
+      thigh: new THREE.CylinderGeometry(0.075, 0.06, 0.46, 10),
+      shin: new THREE.CylinderGeometry(0.058, 0.045, 0.45, 10),
+      foot: new THREE.BoxGeometry(0.09, 0.06, 0.24),
+      shadow: new THREE.PlaneGeometry(1.0, 1.0)
     };
-    var visorMat = new THREE.MeshLambertMaterial({ color: 0xe8e4d8 });
+    var skinMat = new THREE.MeshLambertMaterial({ color: 0xe8e4d8 });
+    var visorMat = new THREE.MeshLambertMaterial({ color: 0x2a2a30 });
+    var shoeMat = new THREE.MeshLambertMaterial({ color: 0x222226 });
+    var TROUSERS = [0x2b2f3a, 0x3a4a63, 0x5a4a3a, 0x8a7f6a, 0x2f3b2f, 0x4a3b52];
+    var mannequinCount = 0;
+
+    // soft round shadow so people look grounded on the floor
+    var shadowMat = (function() {
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d');
+      var gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    })();
+
+    function part(geo, mat, x, y, z, sx, sy, sz) {
+      var m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      if (sx) m.scale.set(sx, sy, sz);
+      return m;
+    }
 
     function makeMannequin(name, color, x, z) {
       var g = new THREE.Group();
-      var body = new THREE.Group();
-      var mat = new THREE.MeshLambertMaterial({ color: color });
-      var torso = new THREE.Mesh(mannequinGeo.body, mat); torso.position.y = 0.55;
-      var sh = new THREE.Mesh(mannequinGeo.shoulders, mat); sh.position.y = 1.1; sh.scale.set(1, 0.6, 1);
-      var head = new THREE.Mesh(mannequinGeo.head, mat); head.position.y = 1.42;
-      var visor = new THREE.Mesh(mannequinGeo.visor, visorMat); visor.position.set(0, 1.44, 0.15);
-      body.add(torso, sh, head, visor);
-      g.add(body);
-      g.add(makeNameTag(name));
+      var root = new THREE.Group();
+      g.add(root);
+      var topMat = new THREE.MeshLambertMaterial({ color: color });
+      var botMat = new THREE.MeshLambertMaterial({ color: TROUSERS[mannequinCount++ % TROUSERS.length] });
+      // each person has a slightly different height and build
+      var hs = 0.93 + Math.random() * 0.14, ws = 0.92 + Math.random() * 0.18;
+      root.scale.set(ws, hs, ws);
+
+      var sh = new THREE.Mesh(G.shadow, shadowMat);
+      sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.scale.set(0.9, 0.9, 1);
+      g.add(sh);
+
+      root.add(part(G.pelvis, botMat, 0, 0.95, 0, 1, 0.55, 0.75));
+
+      var torso = new THREE.Group();
+      torso.position.set(0, 0.96, 0);
+      root.add(torso);
+      torso.add(part(G.torso, topMat, 0, 0.25, 0, 1, 1, 0.7));
+      torso.add(part(G.shoulders, topMat, 0, 0.5, 0, 1.15, 0.4, 0.7));
+      torso.add(part(G.neck, skinMat, 0, 0.58, 0));
+
+      var head = new THREE.Group();
+      head.position.set(0, 0.62, 0);
+      torso.add(head);
+      head.add(part(G.head, skinMat, 0, 0.11, 0));
+      head.add(part(G.visor, visorMat, 0, 0.12, 0.095));
+
+      function makeArm(side) {
+        var arm = new THREE.Group();
+        arm.position.set(side * 0.235, 0.5, 0);
+        arm.rotation.z = side * 0.07;
+        arm.add(part(G.upperArm, topMat, 0, -0.15, 0));
+        var fore = new THREE.Group();
+        fore.position.set(0, -0.3, 0);
+        fore.add(part(G.foreArm, skinMat, 0, -0.14, 0));
+        fore.add(part(G.hand, skinMat, 0, -0.3, 0));
+        arm.add(fore);
+        torso.add(arm);
+        return { arm: arm, fore: fore };
+      }
+      function makeLeg(side) {
+        var thigh = new THREE.Group();
+        thigh.position.set(side * 0.1, 0.93, 0);
+        thigh.add(part(G.thigh, botMat, 0, -0.23, 0));
+        var shin = new THREE.Group();
+        shin.position.set(0, -0.46, 0);
+        shin.add(part(G.shin, botMat, 0, -0.225, 0));
+        shin.add(part(G.foot, shoeMat, 0, -0.44, 0.05));
+        thigh.add(shin);
+        root.add(thigh);
+        return { thigh: thigh, shin: shin };
+      }
+      // +x is the avatar's left
+      var rig = { root: root, torso: torso, head: head,
+        armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1) };
+
+      var tag = makeNameTag(name);
+      tag.position.set(0, 2.05 * hs, 0);
+      g.add(tag);
+
       g.position.set(x, 0, z);
-      g.rotation.y = Math.random() * Math.PI * 2;
+      var yaw = Math.random() * Math.PI * 2;
+      g.rotation.y = yaw;
       scene.add(g);
-      var v = { g: g, body: body, wait: 0, walk: Math.random() * 6, face: null, travel: 0, target: null };
-      pickTarget(v);
+
+      var v = {
+        g: g, rig: rig, tag: tag, yaw: yaw, speed: 0, phase: Math.random() * 6, t: Math.random() * 20,
+        state: 'stand', wait: 0.3 + Math.random() * 1.5, face: null, target: null, travel: 0, seat: null, sitP: 0,
+        vmax: 1.15 + Math.random() * 0.35, glance: 0, glanceT: 1 + Math.random() * 3,
+        pose: 'relaxed', idleTurn: null,
+        j: { tl: 0, tr: 0, sl: 0, sr: 0, al: 0, ar: 0, fl: 0, fr: 0, torsoX: 0, torsoY: 0, torsoZ: 0, bob: 0, headX: 0, headY: 0, breath: 0 }
+      };
+      v.apply = function(v) {
+        var j = v.j, r = v.rig;
+        r.root.position.y = j.bob;
+        r.legL.thigh.rotation.x = j.tl; r.legR.thigh.rotation.x = j.tr;
+        r.legL.shin.rotation.x = j.sl;  r.legR.shin.rotation.x = j.sr;
+        r.armL.arm.rotation.x = j.al;   r.armR.arm.rotation.x = j.ar;
+        r.armL.fore.rotation.x = j.fl;  r.armR.fore.rotation.x = j.fr;
+        r.torso.rotation.x = j.torsoX;  r.torso.rotation.y = j.torsoY;  r.torso.rotation.z = j.torsoZ;
+        r.torso.scale.y = 1 + j.breath;
+        r.head.rotation.y = j.headY;    r.head.rotation.x = j.headX;
+      };
       visitors.push(v);
+      pickTarget(v);
+      v.state = 'stand';   // pause briefly before the first walk
+    }
+
+    // name tags fade out with distance so far-away people don't clutter the view
+    function fadeTags() {
+      visitors.forEach(function(v) {
+        var d = Math.hypot(v.g.position.x - camera.position.x, v.g.position.z - camera.position.z);
+        var op = clampN((16 - d) / 5, 0, 1);
+        v.tag.material.opacity = op;
+        v.tag.visible = op > 0.02;
+      });
     }
 
     if (DEMO_VISITORS) {
@@ -1503,7 +1765,11 @@
         }
       }
 
-      if (DEMO_VISITORS) updateVisitors(delta);
+      if (DEMO_VISITORS) {
+        playerPos.x = camera.position.x; playerPos.z = camera.position.z;
+        updateVisitors(delta);
+        fadeTags();
+      }
       renderer.render(scene, camera);
     }
     animate();
