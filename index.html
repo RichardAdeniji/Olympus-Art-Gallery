@@ -134,12 +134,15 @@
       background: rgba(12, 12, 15, 0.95);
       display: flex;
       flex-direction: column;
-      justify-content: center;
+      justify-content: flex-start;
       align-items: center;
       z-index: 40;
       opacity: 0;
       visibility: hidden;
       transition: opacity 0.3s ease, visibility 0.3s ease;
+      overflow-y: auto;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
     }
 
     #inspect-modal.visible {
@@ -148,6 +151,8 @@
     }
 
     .inspect-container {
+      margin: auto;
+      padding: 56px 0 28px;
       width: min(85vw, 750px);
       display: flex;
       flex-direction: column;
@@ -162,6 +167,81 @@
       border-bottom: 1px solid rgba(255, 255, 255, 0.15);
       padding-bottom: 10px;
     }
+
+    .inspect-info {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 14px;
+    }
+    .info-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #8d897d;
+      margin-bottom: 6px;
+    }
+    #inspect-about {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #d8d4c8;
+      white-space: pre-line;
+    }
+    #inspect-about.muted { color: #6f6b61; font-style: italic; }
+    .buy-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .buy-btn {
+      display: block;
+      background: #f5f4ef;
+      color: #111;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .buy-btn.secondary { background: transparent; color: #f5f4ef; border: 1px solid #6f6b61; }
+    .buy-none { font-size: 0.85rem; color: #6f6b61; font-style: italic; }
+
+    .delivery-form {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .delivery-form[hidden] { display: none; }
+    .delivery-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: #9a968a; }
+    .delivery-form input, .delivery-form textarea {
+      background: #1a1a1f;
+      border: 1px solid #3a3a40;
+      border-radius: 4px;
+      color: #f5f4ef;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      user-select: text;
+      -webkit-user-select: text;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .delivery-form textarea { resize: vertical; }
+    .del-error { min-height: 1em; font-size: 0.8rem; color: #ff8a80; }
+    .del-actions { display: flex; gap: 10px; align-items: center; }
+    .del-actions .buy-btn { flex: 1; }
+    .del-cancel { background: none; border: none; color: #9a968a; cursor: pointer; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px; }
+    .del-note { margin: 0; font-size: 0.72rem; color: #6f6b61; }
+    @media (max-width: 600px) { .inspect-info { grid-template-columns: 1fr; gap: 14px; } }
 
     .inspect-artist-block {
       display: flex;
@@ -280,10 +360,13 @@
     }
 
     .close-inspect {
-      position: absolute;
-      top: 30px;
-      right: 40px;
-      background: none;
+      position: fixed;
+      z-index: 5;
+      top: 16px;
+      right: 24px;
+      background: rgba(12, 12, 15, 0.85);
+      padding: 6px 10px;
+      border-radius: 4px;
       border: none;
       color: #aaa;
       font-size: 1rem;
@@ -578,6 +661,40 @@
         <img id="inspect-img" src="" alt="Artwork View">
       </div>
 
+      <div class="inspect-info" id="inspect-info">
+        <div class="inspect-about-block">
+          <div class="info-label">About</div>
+          <p id="inspect-about"></p>
+        </div>
+        <div class="inspect-buy-block">
+          <div class="info-label">Buy</div>
+          <div class="buy-row">
+            <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
+            <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
+            <span id="buy-none" class="buy-none">Not available yet</span>
+          </div>
+        </div>
+
+        <div class="delivery-form" id="delivery-form" hidden>
+          <div class="info-label">Delivery details</div>
+          <label>Full name
+            <input id="del-name" type="text" autocomplete="name" placeholder="First and last name">
+          </label>
+          <label>Delivery address
+            <textarea id="del-address" rows="3" autocomplete="street-address" placeholder="House number, street, city, state"></textarea>
+          </label>
+          <label>Phone number
+            <input id="del-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0801 234 5678">
+          </label>
+          <div class="del-error" id="del-error"></div>
+          <div class="del-actions">
+            <button id="del-continue" class="buy-btn" type="button">Continue to KRE8</button>
+            <button id="del-cancel" class="del-cancel" type="button">Cancel</button>
+          </div>
+          <p class="del-note">These details are sent to KRE8 with your order so it can be delivered.</p>
+        </div>
+      </div>
+
       <div class="audio-player-bar">
         <button class="play-pause-btn" id="modal-audio-btn">▶</button>
         <div class="audio-track-line" id="track-line">
@@ -675,6 +792,88 @@
       'Artist': { socials: [] },
       'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] }
     };
+    // About text and KRE8 links for each artwork.
+    //   about          the description shown under the image
+    //   digital        link to the drop payment page on KRE8      (leave '' if there is no digital version)
+    //   digitalPrice   e.g. '₦20,000' (optional, shown on the button)
+    //   physical       link to the KRE8 page visitors continue to after giving delivery details ('' if not for sale as a print/original)
+    //   physicalPrice  e.g. '₦150,000' (optional)
+    // The comment on each line says which piece it is.
+    var ARTWORK_INFO = {
+      painting_1: { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 3  (art-03.jpg)
+      north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (art-01.jpg)
+      north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (art-02.jpg)
+      north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (art-04.jpg)
+      south_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (art-05.jpg)
+      south_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (art-06.jpg)
+      east_tl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
+      east_ml:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
+      east_bl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }   // UNTITLED 9  (aka-03.jpg)
+    };
+    var infoBox = document.getElementById('inspect-info');
+    var aboutEl = document.getElementById('inspect-about');
+    var buyDigital = document.getElementById('buy-digital');
+    var buyPhysical = document.getElementById('buy-physical');
+    var buyNone = document.getElementById('buy-none');
+    var delForm = document.getElementById('delivery-form');
+    var delName = document.getElementById('del-name');
+    var delAddress = document.getElementById('del-address');
+    var delPhone = document.getElementById('del-phone');
+    var delError = document.getElementById('del-error');
+    function validLink(u) { return !!u && /^https?:\/\//i.test(u); }
+
+    function showInfo(t) {
+      var info = ARTWORK_INFO[t.id] || {};
+      infoBox.style.display = t.imgSrc ? '' : 'none';   // empty frames have nothing to show
+      delForm.hidden = true;
+      delError.textContent = '';
+      aboutEl.textContent = info.about || 'Details coming soon.';
+      aboutEl.classList.toggle('muted', !info.about);
+      var hasD = validLink(info.digital), hasP = validLink(info.physical);
+      buyDigital.style.display = hasD ? '' : 'none';
+      if (hasD) {
+        buyDigital.href = info.digital;
+        buyDigital.textContent = 'Digital' + (info.digitalPrice ? ' · ' + info.digitalPrice : '');
+      }
+      buyPhysical.style.display = hasP ? '' : 'none';
+      if (hasP) buyPhysical.textContent = 'Physical' + (info.physicalPrice ? ' · ' + info.physicalPrice : '');
+      buyNone.style.display = (hasD || hasP) ? 'none' : '';
+    }
+
+    // Physical purchase: collect delivery details, then continue to the KRE8 page with them attached
+    buyPhysical.addEventListener('click', function() {
+      delForm.hidden = false;
+      delError.textContent = '';
+      delName.focus();
+      delForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    [delName, delAddress, delPhone].forEach(function(el) {
+      el.addEventListener('input', function() { delError.textContent = ''; });
+    });
+    document.getElementById('del-cancel').addEventListener('click', function() {
+      delForm.hidden = true;
+    });
+    document.getElementById('del-continue').addEventListener('click', function() {
+      var name = delName.value.trim(), address = delAddress.value.trim(), phone = delPhone.value.trim();
+      var digits = phone.replace(/\D/g, '');
+      if (name.length < 3) { delError.textContent = 'Please enter your full name.'; delName.focus(); return; }
+      if (address.length < 10) { delError.textContent = 'Please enter your full delivery address.'; delAddress.focus(); return; }
+      if (digits.length < 10 || digits.length > 15) { delError.textContent = 'Please enter a valid phone number.'; delPhone.focus(); return; }
+      var t = currentLookAtTarget, info = t && ARTWORK_INFO[t.id];
+      var u;
+      try { u = new URL(info.physical); } catch (e) { delError.textContent = 'This piece is not available to order yet.'; return; }
+      u.searchParams.set('type', 'physical');
+      u.searchParams.set('item', t.id);
+      u.searchParams.set('title', t.title);
+      u.searchParams.set('name', name);
+      u.searchParams.set('address', address);
+      u.searchParams.set('phone', phone);
+      var w = window.open(u.toString(), '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} }
+      else { window.location.href = u.toString(); }   // pop-up blocked: continue in this tab
+      delForm.hidden = true;
+    });
+
     var artistLabel = document.getElementById('artist-label');
     var inspectSocials = document.getElementById('inspect-socials');
     function showArtist(name) {
@@ -1073,7 +1272,8 @@
       musicBtn.textContent = musicOn ? '♪ Music on' : '♪ Music off';
     }
     musicBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleMusic(); });
-    window.addEventListener('keydown', function(e) { if (e.code === 'KeyM' && active) toggleMusic(); });
+    function typingInField(e) { var t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    window.addEventListener('keydown', function(e) { if (typingInField(e)) return; if (e.code === 'KeyM' && active) toggleMusic(); });
 
     function unlockAudio() {
       try {
@@ -1184,12 +1384,13 @@
     var keys = {};
 
     window.addEventListener('keydown', function(e) {
+      if (typingInField(e)) return;
       if (e.code === 'KeyI' && currentLookAtTarget && active) {
         toggleInspectMode();
       }
       keys[e.code] = true;
     });
-    window.addEventListener('keyup', function(e) { keys[e.code] = false; });
+    window.addEventListener('keyup', function(e) { if (typingInField(e)) return; keys[e.code] = false; });
 
     window.addEventListener('mousemove', function(e) {
       if (!active || isMobileMode || isInspecting) return;
@@ -1207,6 +1408,8 @@
         if (!isMobileMode) document.exitPointerLock();
         inspectTitle.textContent = currentLookAtTarget.title;
         showArtist(currentLookAtTarget.artist);
+        showInfo(currentLookAtTarget);
+        document.getElementById('inspect-modal').scrollTop = 0;
         inspectImg.src = currentLookAtTarget.imgSrc || '';
         document.querySelector('.audio-player-bar').style.display = currentLookAtTarget.audioSrc ? '' : 'none';
         inspectModal.classList.add('visible');
