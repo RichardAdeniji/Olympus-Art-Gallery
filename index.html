@@ -1138,12 +1138,11 @@
     addBox(0.15, 0.12, 4.5, -5.1, wallHeight - 0.06, 0, stoneMat);
     addBox(0.08, 0.1, 4.4, -1.7, wallHeight - 0.06, 0, stoneMat);
     addBox(0.08, 0.1, 4.4, 1.7, wallHeight - 0.06, 0, stoneMat);
-    // baseboards (west wall split around the door) and stone cornice
+    // baseboards and stone cornice
     addBox(24, 0.35, 0.08, 0, 0.175, -7.96, darkTrimMat);
     addBox(24, 0.35, 0.08, 0, 0.175, 7.96, darkTrimMat);
     addBox(0.08, 0.35, 16, 11.96, 0.175, 0, darkTrimMat);
-    addBox(0.08, 0.35, 6.6, -11.96, 0.175, -4.7, darkTrimMat);
-    addBox(0.08, 0.35, 6.6, -11.96, 0.175, 4.7, darkTrimMat);
+    addBox(0.08, 0.35, 16, -11.96, 0.175, 0, darkTrimMat);
     addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, -7.9, stoneMat);
     addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, 7.9, stoneMat);
     addBox(0.2, 0.4, 16, 11.9, wallHeight - 0.2, 0, stoneMat);
@@ -1175,40 +1174,39 @@
     }
     buildColumns();
 
+    // Entrance wall: a big WhatsApp logo (no door). Inspecting it (I key / Inspect button) opens the group link.
     function buildEntranceDoor() {
-      var doorGroup = new THREE.Group();
-      var woodCanvas = document.createElement('canvas');
-      woodCanvas.width = 512; woodCanvas.height = 1024;
-      var wctx = woodCanvas.getContext('2d');
-      wctx.fillStyle = '#3a2416'; wctx.fillRect(0, 0, 512, 1024);
-      for (var i = 0; i < 400; i++) {
-        wctx.fillStyle = Math.random() > 0.5 ? 'rgba(42, 25, 14, 0.4)' : 'rgba(75, 48, 30, 0.3)';
-        wctx.fillRect(Math.random() * 512, 0, Math.random() * 4 + 1, 1024);
-      }
-      var woodTexture = new THREE.CanvasTexture(woodCanvas);
-      var woodMat = new THREE.MeshStandardMaterial({ map: woodTexture, roughness: 0.65 });
-      var frameMat = new THREE.MeshStandardMaterial({ color: 0x1f140c, roughness: 0.7 });
-      var handleMat = new THREE.MeshStandardMaterial({ color: 0x8b6528, roughness: 0.35, metalness: 0.8 });
-
-      doorGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.12, 4.85, 2.65), frameMat));
-      var leftDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.75, 1.25), woodMat); leftDoor.position.set(0.02, 0, -0.63);
-      var rightDoor = new THREE.Mesh(new THREE.BoxGeometry(0.08, 4.75, 1.25), woodMat); rightDoor.position.set(0.02, 0, 0.63);
-      doorGroup.add(leftDoor, rightDoor);
-
-      var hGeom = new THREE.CylinderGeometry(0.02, 0.02, 0.45);
-      var leftHandle = new THREE.Mesh(hGeom, handleMat); leftHandle.position.set(0.09, -0.1, -0.12);
-      var rightHandle = new THREE.Mesh(hGeom, handleMat); rightHandle.position.set(0.09, -0.1, 0.12);
-      doorGroup.add(leftHandle, rightHandle);
-
-      doorGroup.position.set(-11.92, 2.42, 0);
-      scene.add(doorGroup);
-
-      addIndividualPaintingSpotlight(-11.92, 2.42, 0, Math.PI / 2, 4.85);
+      var WHATSAPP_LINK = 'https://chat.whatsapp.com/F05r9Mh0YyfKYT8evBNh4Y?s=cl&p=i&iam=2';
+      var waCanvas = document.createElement('canvas');
+      waCanvas.width = 1024; waCanvas.height = 1280;
+      var wa = waCanvas.getContext('2d');
+      wa.clearRect(0, 0, 1024, 1280);
+      wa.fillStyle = '#25D366';
+      wa.beginPath(); wa.arc(512, 512, 472, 0, Math.PI * 2); wa.fill();
+      wa.save(); wa.translate(512 - 12 * 30, 512 - 12 * 30); wa.scale(30, 30);
+      wa.fillStyle = '#ffffff';
+      wa.fill(new Path2D('M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'));
+      wa.restore();
+      wa.fillStyle = '#ffffff'; wa.textAlign = 'center';
+      wa.shadowColor = 'rgba(0,0,0,0.45)'; wa.shadowBlur = 14; wa.shadowOffsetY = 3;   // soft shadow so white text stays readable on the light wall
+      wa.font = 'bold 80px Georgia, serif';
+      wa.fillText('Join our art community', 512, 1180);
+      var waTex = new THREE.CanvasTexture(waCanvas);
+      waTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      var waIcon = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 4.5),
+        new THREE.MeshBasicMaterial({ map: waTex, transparent: true, toneMapped: false })
+      );
+      waIcon.position.set(-11.97, 3.5, 0);
+      waIcon.rotation.y = Math.PI / 2;   // face into the gallery
+      waIcon.userData = { id: 'door_whatsapp', title: 'Join our art community', link: WHATSAPP_LINK, hint: 'Join our art community' };
+      scene.add(waIcon);
+      interactables.push(waIcon);
     }
-    buildEntranceDoor();
 
     var raycaster = new THREE.Raycaster();
     var interactables = [];
+    buildEntranceDoor();
     var currentAudio = null;
     var currentTargetId = null;
     // One shared audio element, unlocked by the first tap (phones block autoplay otherwise)
@@ -1403,6 +1401,12 @@
 
     function toggleInspectMode() {
       if (!currentLookAtTarget) return;
+      if (currentLookAtTarget.link) {   // door WhatsApp icon: go straight to the group
+        var w = window.open(currentLookAtTarget.link, '_blank');
+        if (w) { try { w.opener = null; } catch (e) {} }
+        else { window.location.href = currentLookAtTarget.link; }   // pop-up blocked
+        return;
+      }
       isInspecting = !isInspecting;
       if (isInspecting) {
         if (!isMobileMode) document.exitPointerLock();
@@ -1931,6 +1935,9 @@
         if (hits.length > 0 && hits[0].distance < 7.0) {
           var hit = hits[0].object;
           currentLookAtTarget = hit.userData;
+          if (hit.userData.link) hintText.textContent = isMobileMode ? hit.userData.hint : 'Press [ I ] to ' + hit.userData.hint;
+          else hintText.textContent = isMobileMode ? 'Artwork in view' : 'Press [ I ] to Inspect Artwork';
+          inspectActionBtn.textContent = hit.userData.link ? 'Join' : 'Inspect';
           promptHint.classList.add('visible');
 
           if (currentTargetId !== hit.userData.id) {
