@@ -790,13 +790,13 @@
 
     // Artists and their social links. Add more entries to a "socials" list whenever you have them.
     var ARTISTS = {
-      'Featured Artist': { socials: [] },   // centre piece on the east wall
+      'Featured Artist': { socials: [] },   // centre landscape piece (empty for now)
       'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] },
-      'Artist 2': { socials: [] },          // east wall, right stack
-      'Artist 3': { socials: [] },          // north wall, left group
-      'Artist 4': { socials: [] },          // north wall, right group
-      'Artist 5': { socials: [] },          // south wall, left group
-      'Artist 6': { socials: [] }           // south wall, right group
+      'Monty': { socials: [] },
+      'Ash': { socials: [] },
+      'Nuel': { socials: [] },
+      'Saint Iman': { socials: [] },
+      'Wope': { socials: [] }
     };
     // About text and KRE8 links for each artwork.
     //   about          the description shown under the image
@@ -806,12 +806,12 @@
     //   physicalPrice  e.g. '₦150,000' (optional)
     // The comment on each line says which piece it is.
     var ARTWORK_INFO = {
-      painting_1: { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 3  (art-03.jpg)
-      north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (art-01.jpg)
-      north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (art-02.jpg)
-      north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (art-04.jpg)
-      south_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (art-05.jpg)
-      south_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (art-06.jpg)
+      painting_1: { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 3  (empty landscape)
+      north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (ash-01)
+      north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (ash-02)
+      north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
+      south_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
+      south_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
       east_tl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
       east_ml:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
       east_bl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
@@ -1319,37 +1319,51 @@
 
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
     var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1, north_1:1, north_4:1, south_2:1, south_4:1 };
+    // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
+    // hug the painting's true proportions (no letterboxing, no stretching).
     function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
       var group = new THREE.Group();
-      
+
       var canvasMat = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
+      var canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat);
+      group.add(canvasMesh);
+
+      var ft = 0.1;
+      var deco = new THREE.Group();   // gold border + plaque, rebuilt when the frame is resized
+      group.add(deco);
+      function buildDeco(fw, fh) {
+        while (deco.children.length) {
+          var old = deco.children[0];
+          deco.remove(old);
+          if (old.geometry) old.geometry.dispose();
+        }
+        [[fw + ft * 2, ft, 0, fh / 2 + ft / 2], [fw + ft * 2, ft, 0, -fh / 2 - ft / 2]].forEach(function(b) {
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], 0.09), goldMat); bar.position.set(b[2], b[3], 0.035); deco.add(bar);
+        });
+        [-1, 1].forEach(function(sd) {
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(ft, fh, 0.09), goldMat); bar.position.set(sd * (fw / 2 + ft / 2), 0, 0.035); deco.add(bar);
+        });
+        if (!NO_PLAQUE[id]) {
+          var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), makePlaque(pieceTitle, description));
+          plaque.position.set(0, -fh / 2 - ft - 0.24, 0.01); deco.add(plaque);
+        }
+      }
+      buildDeco(w, h);
+
       if (imageSrc) {
         textureLoader.load(imageSrc, function(tex) {
           tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
-          // Fit the artwork inside the frame at its true proportions (no stretching)
           var ar = tex.image.width / tex.image.height;
           var pw = w, ph = h;
           if (ar > w / h) ph = w / ar; else pw = h * ar;
+          canvasMesh.geometry.dispose();
+          canvasMesh.geometry = new THREE.PlaneGeometry(pw, ph);
+          buildDeco(pw, ph);
           // Unlit material so the artwork shows its true colours
           var art = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
           art.position.z = 0.005;
           group.add(art);
         });
-      }
-
-      var canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat);
-      group.add(canvasMesh);
-
-      var ft = 0.1;
-      [[w + ft * 2, ft, 0, h / 2 + ft / 2], [w + ft * 2, ft, 0, -h / 2 - ft / 2]].forEach(function(b) {
-        var bar = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], 0.09), goldMat); bar.position.set(b[2], b[3], 0.035); group.add(bar);
-      });
-      [-1, 1].forEach(function(sd) {
-        var bar = new THREE.Mesh(new THREE.BoxGeometry(ft, h, 0.09), goldMat); bar.position.set(sd * (w / 2 + ft / 2), 0, 0.035); group.add(bar);
-      });
-      if (!NO_PLAQUE[id]) {
-        var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), makePlaque(pieceTitle, description));
-        plaque.position.set(0, -h / 2 - ft - 0.24, 0.01); group.add(plaque);
       }
 
       group.position.set(x, y, z);
@@ -1370,43 +1384,39 @@
     }
 
     // --- EAST WALL: EVENLY SPACED GALLERY LAYOUT (X = 11.95, RotY = -Math.PI / 2) ---
-    // Central Main Portrait
-    createArtwork('painting_1', 11.95, 4.0, 0.0, -Math.PI / 2, 6.0, 4.0, 'UNTITLED 3', '', './images/art-03.jpg', '');
+    // Centre landscape piece: left empty for now
+    activeArtist = ARTIST_NAME;
+    createArtwork('painting_1', 11.95, 4.0, 0.0, -Math.PI / 2, 6.0, 4.0, 'UNTITLED 3', '', null, '');
 
-    // Row of 4 above the centre piece (2 Aka, 2 Artist 2) and one frame on each side of it (Aka left, Artist 2 right)
+    // Aka (left of the landscape piece) and Monty (right): 2 in the top row, 1 beside it
     activeArtist = 'Aka';
     createArtwork('east_tl', 11.95, 7.1, -5.1, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 7', '', './images/aka-01.jpg', '');
     createArtwork('east_ml', 11.95, 7.1, -1.7, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 8', '', './images/aka-02.jpg', '');
     createArtwork('east_bl', 11.95, 4.0, -5.1, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 9', '', './images/aka-03.jpg', '');
-    activeArtist = ARTIST_NAME;
+    activeArtist = 'Monty';
+    createArtwork('east_tr', 11.95, 7.1, 1.7, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 10', '', './images/monty-01.PNG', '');
+    createArtwork('east_mr', 11.95, 7.1, 5.1, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 11', '', './images/monty-02.PNG', '');
+    createArtwork('east_br', 11.95, 4.0, 5.1, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
 
-    // Artist 2 (right half of the east wall)
-    activeArtist = 'Artist 2';
-    createArtwork('east_tr', 11.95, 7.1, 1.7, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 10', '', null, '');
-    createArtwork('east_mr', 11.95, 7.1, 5.1, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 11', '', null, '');
-    createArtwork('east_br', 11.95, 4.0, 5.1, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 12', '', null, '');
+    // --- NORTH WALL: Ash (left group), Nuel (right group); each is 1 on top, 2 under ---
+    activeArtist = 'Ash';
+    createArtwork('north_1', -6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 1', '', './images/ash-01.jpg', '');
+    createArtwork('north_2', -7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 2', '', './images/ash-02.jpg', '');
+    createArtwork('north_3', -4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 4', '', './images/ash-03.jpg', '');
+    activeArtist = 'Nuel';
+    createArtwork('north_4', 6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 14', '', './images/nuel-01.jpeg', '');
+    createArtwork('north_5', 4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 15', '', './images/nuel-02.jpeg', '');
+    createArtwork('north_6', 7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 16', '', './images/nuel-03.jpeg', '');
 
-    // --- NORTH WALL ---
-    activeArtist = 'Artist 3';
-    createArtwork('north_1', -6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 1', '', './images/art-01.jpg', '');
-    createArtwork('north_2', -7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 2', '', './images/art-02.jpg', '');
-    createArtwork('north_3', -4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 4', '', './images/art-04.jpg', '');
-
-    // --- SOUTH WALL ---
-    activeArtist = 'Artist 5';
-    createArtwork('south_1', -7.8, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 5', '', './images/art-05.jpg', '');
-    createArtwork('south_2', -6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 13', '', null, '');
-    createArtwork('south_3', -4.2, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 6', '', './images/art-06.jpg', '');
-
-    // --- second group of 3 on each side wall (x = 6) ---
-    activeArtist = 'Artist 4';
-    createArtwork('north_4', 6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 14', '', null, '');
-    createArtwork('north_5', 4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 15', '', null, '');
-    createArtwork('north_6', 7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 16', '', null, '');
-    activeArtist = 'Artist 6';
-    createArtwork('south_4', 6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 17', '', null, '');
-    createArtwork('south_5', 4.2, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 18', '', null, '');
-    createArtwork('south_6', 7.8, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 19', '', null, '');
+    // --- SOUTH WALL: Saint Iman (left group), Wope (right group) ---
+    activeArtist = 'Saint Iman';
+    createArtwork('south_2', -6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 13', '', './images/saint-iman-01.jpg', '');
+    createArtwork('south_1', -7.8, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 5', '', './images/saint-iman-02.jpg', '');
+    createArtwork('south_3', -4.2, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 6', '', './images/saint-iman-03.jpg', '');
+    activeArtist = 'Wope';
+    createArtwork('south_4', 6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 17', '', './images/wope-01.jpeg', '');
+    createArtwork('south_5', 4.2, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 18', '', './images/wope-02.jpeg', '');
+    createArtwork('south_6', 7.8, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 19', '', './images/wope-03.jpeg', '');
 
     // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
     var eulerY = -Math.PI / 2;
