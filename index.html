@@ -1319,7 +1319,7 @@
     }
 
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
-    var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1, north_1:1, north_4:1, south_2:1, south_4:1 };
+    var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1 };
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
     function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
@@ -1387,37 +1387,37 @@
     // --- EAST WALL: EVENLY SPACED GALLERY LAYOUT (X = 11.95, RotY = -Math.PI / 2) ---
     // Centre landscape piece: left empty for now
     activeArtist = ARTIST_NAME;
-    createArtwork('painting_1', 11.95, 4.0, 0.0, -Math.PI / 2, 6.0, 4.0, 'UNTITLED 3', '', null, '');
+    createArtwork('painting_1', 11.95, 3.1, 0.0, -Math.PI / 2, 6.4, 4.2, 'UNTITLED 3', '', null, '');
 
     // Aka (left of the landscape piece) and Monty (right): 2 in the top row, 1 beside it
     activeArtist = 'Aka';
-    createArtwork('east_tl', 11.95, 7.1, -5.1, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 7', '', './images/aka-01.jpg', '');
-    createArtwork('east_ml', 11.95, 7.1, -1.7, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 8', '', './images/aka-02.jpg', '');
-    createArtwork('east_bl', 11.95, 4.0, -5.1, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 9', '', './images/aka-03.jpg', '');
+    createArtwork('east_tl', 11.95, 6.65, -5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 7', '', './images/aka-01.jpg', '');
+    createArtwork('east_ml', 11.95, 6.65, -1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 8', '', './images/aka-02.jpg', '');
+    createArtwork('east_bl', 11.95, 3.1, -5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 9', '', './images/aka-03.jpg', '');
     activeArtist = 'Monty';
-    createArtwork('east_tr', 11.95, 7.1, 1.7, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 10', '', './images/monty-01.PNG', '');
-    createArtwork('east_mr', 11.95, 7.1, 5.1, -Math.PI / 2, 2.4, 1.3, 'UNTITLED 11', '', './images/monty-02.PNG', '');
-    createArtwork('east_br', 11.95, 4.0, 5.1, -Math.PI / 2, 2.0, 1.8, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
+    createArtwork('east_tr', 11.95, 6.65, 1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 10', '', './images/monty-01.PNG', '');
+    createArtwork('east_mr', 11.95, 6.65, 5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 11', '', './images/monty-02.PNG', '');
+    createArtwork('east_br', 11.95, 3.1, 5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
 
-    // --- NORTH WALL: Ash (left group), Nuel (right group); each is 1 on top, 2 under ---
+    // --- NORTH WALL: one straight row, Ash then Nuel ---
     activeArtist = 'Ash';
-    createArtwork('north_1', -6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 1', '', './images/ash-01.jpg', '');
-    createArtwork('north_2', -7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 2', '', './images/ash-02.jpg', '');
-    createArtwork('north_3', -4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 4', '', './images/ash-03.jpg', '');
+    createArtwork('north_1', -9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 1', '', './images/ash-01.jpg', '');
+    createArtwork('north_2', -5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 2', '', './images/ash-02.jpg', '');
+    createArtwork('north_3', -2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 4', '', './images/ash-03.jpg', '');
     activeArtist = 'Nuel';
-    createArtwork('north_4', 6.0, 5.85, -7.95, 0, 2.8, 3.5, 'UNTITLED 14', '', './images/nuel-01.jpeg', '');
-    createArtwork('north_5', 4.3, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 15', '', './images/nuel-02.jpeg', '');
-    createArtwork('north_6', 7.7, 2.6, -7.95, 0, 2.2, 2.0, 'UNTITLED 16', '', './images/nuel-03.jpeg', '');
+    createArtwork('north_4', 2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 14', '', './images/nuel-01.jpeg', '');
+    createArtwork('north_5', 5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 15', '', './images/nuel-02.jpeg', '');
+    createArtwork('north_6', 9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 16', '', './images/nuel-03.jpeg', '');
 
-    // --- SOUTH WALL: Saint Iman (left group), Wope (right group) ---
+    // --- SOUTH WALL: one straight row, Wope then Saint Iman (as seen from inside) ---
     activeArtist = 'Saint Iman';
-    createArtwork('south_2', -6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 13', '', './images/saint-iman-01.jpg', '');
-    createArtwork('south_1', -7.8, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 5', '', './images/saint-iman-02.jpg', '');
-    createArtwork('south_3', -4.2, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 6', '', './images/saint-iman-03.jpg', '');
+    createArtwork('south_2', -2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 13', '', './images/saint-iman-01.jpg', '');
+    createArtwork('south_1', -5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 5', '', './images/saint-iman-02.jpg', '');
+    createArtwork('south_3', -9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 6', '', './images/saint-iman-03.jpg', '');
     activeArtist = 'Wope';
-    createArtwork('south_4', 6.0, 5.1, 7.95, Math.PI, 2.6, 2.2, 'UNTITLED 17', '', './images/wope-01.jpeg', '');
-    createArtwork('south_5', 4.2, 2.6, 7.95, Math.PI, 2.4, 1.8, 'UNTITLED 18', '', './images/wope-02.jpeg', '');
-    createArtwork('south_6', 7.8, 2.6, 7.95, Math.PI, 2.6, 1.7, 'UNTITLED 19', '', './images/wope-03.jpeg', '');
+    createArtwork('south_4', 9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 17', '', './images/wope-01.jpeg', '');
+    createArtwork('south_5', 5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 18', '', './images/wope-02.jpeg', '');
+    createArtwork('south_6', 2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 19', '', './images/wope-03.jpeg', '');
 
     // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
     var eulerY = -Math.PI / 2;
