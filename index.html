@@ -643,6 +643,7 @@
   <div id="prompt-hint">
     <span id="hint-text">Press [ I ] to Inspect Artwork</span>
     <button id="inspect-action-btn" style="background:#f5f4ef; border:none; color:#111; padding:6px 12px; border-radius:4px; font-weight:600; cursor:pointer; display:none;">Inspect</button>
+    <button id="sit-action-btn" style="background:#f5f4ef; border:none; color:#111; padding:6px 12px; border-radius:4px; font-weight:600; cursor:pointer; display:none;">Sit</button>
   </div>
 
   <div id="audio-player-ui">
@@ -1708,7 +1709,9 @@
         v.speed += (Math.min(2.2, rd * 9) - v.speed) * Math.min(1, dt * 8);
         if (v.speed < 0.12) v.speed = 0;
         v.phase += v.speed * dt / 1.4 * Math.PI * 2;
-        v.face = null; v.pose = 'relaxed'; v.sitP = 0;
+        v.face = null; v.pose = 'relaxed';
+        v.sitP += ((v.net.sit ? 1 : 0) - v.sitP) * Math.min(1, dt * 3);
+        if (v.sitP < 0.01) v.sitP = 0;
       } else if (v.state === 'walk') {
         var dx = v.target.x - p.x, dz = v.target.z - p.z, d = Math.hypot(dx, dz);
         v.travel += dt;
@@ -2002,6 +2005,7 @@
     // name tags fade out with distance so far-away people don't clutter the view
     function fadeTags() {
       visitors.forEach(function(v) {
+        if (!v.remote) { v.tag.visible = false; return; }   // simulated visitors have no name tag
         var d = Math.hypot(v.g.position.x - camera.position.x, v.g.position.z - camera.position.z);
         var op = clampN((16 - d) / 5, 0, 1);
         v.tag.material.opacity = op;
@@ -2018,6 +2022,27 @@
         makeMannequin(NPC_NAMES[q], NPC_COLORS[q % NPC_COLORS.length], NODES[spawnIds[q]].x, NODES[spawnIds[q]].z);
       }
     }
+
+    // ---- the viewer can sit on the benches too ----
+    var PLAYER_SEAT = { player: true };
+    var mySeat = null, mySitT = 0, nearSeatNow = null;
+    var sitBtn = document.getElementById('sit-action-btn');
+    function sitDown(st) { if (mySeat || st.occ) return; mySeat = st; mySitT = 0; st.occ = PLAYER_SEAT; }
+    function standUp() {
+      if (!mySeat) return;
+      var st = mySeat;
+      if (st.occ === PLAYER_SEAT) st.occ = null;
+      camera.position.x = st.ax; camera.position.z = st.az;
+      mySeat = null; mySitT = 0;
+    }
+    sitBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (mySeat) standUp(); else if (nearSeatNow) sitDown(nearSeatNow);
+    });
+    window.addEventListener('keydown', function(e) {
+      if (typingInField(e) || !active || isInspecting || e.code !== 'KeyE') return;
+      if (mySeat) standUp(); else if (nearSeatNow) sitDown(nearSeatNow);
+    });
 
     // ---- live visitors: everyone in the gallery at the same time sees each other ----
     // Deploy the small relay in /server, then paste its wss:// address here. Leave '' to run without live visitors.
@@ -2054,7 +2079,7 @@
         v.yaw = +m.y || 0; v.g.rotation.y = v.yaw;
         remotes[m.id] = v;
       }
-      v.net.x = clampN(+m.x || 0, -11.5, 11.5); v.net.z = clampN(+m.z || 0, -7.5, 7.5); v.net.yaw = +m.y || 0;
+      v.net.x = clampN(+m.x || 0, -11.5, 11.5); v.net.z = clampN(+m.z || 0, -7.5, 7.5); v.net.yaw = +m.y || 0; v.net.sit = m.q ? 1 : 0;
       v.seen = performance.now();
     }
     var NPC_COLORS_NET = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
@@ -2070,10 +2095,11 @@
       Object.keys(remotes).forEach(function(id) { if (now - remotes[id].seen > 12000) netRemove(id); });
       if (!netSock || netSock.readyState !== 1 || !active) return;
       var x = camera.position.x, z = camera.position.z, yaw = eulerY + Math.PI;
-      var moved = Math.abs(x - netSent.x) > 0.03 || Math.abs(z - netSent.z) > 0.03 || Math.abs(angDiff(yaw, netSent.y)) > 0.05;
+      var q = (mySeat && mySitT > 0.6) ? 1 : 0;
+      var moved = Math.abs(x - netSent.x) > 0.03 || Math.abs(z - netSent.z) > 0.03 || Math.abs(angDiff(yaw, netSent.y)) > 0.05 || q !== netSent.q;
       if (now - netLast < (moved ? 120 : 2000)) return;
-      netLast = now; netSent = { x: x, z: z, y: yaw };
-      netSock.send(JSON.stringify({ t: 's', id: myId, name: myName, x: +x.toFixed(2), z: +z.toFixed(2), y: +yaw.toFixed(2) }));
+      netLast = now; netSent = { x: x, z: z, y: yaw, q: q };
+      netSock.send(JSON.stringify({ t: 's', id: myId, name: myName, x: +x.toFixed(2), z: +z.toFixed(2), y: +yaw.toFixed(2), q: q }));
     }
 
     var clock = new THREE.Clock();
@@ -2099,12 +2125,27 @@
         forwardVec.y = 0; forwardVec.normalize();
         rightVec.crossVectors(camera.up, forwardVec).negate();
 
-        var speed = 3.8 * delta;
-        camera.position.addScaledVector(forwardVec, f * speed);
-        camera.position.addScaledVector(rightVec, r * speed);
+        if (mySeat) {
+          if (mySitT >= 0.9 && (Math.abs(f) > 0.3 || Math.abs(r) > 0.3)) {
+            standUp();
+          } else {
+            mySitT = Math.min(1, mySitT + delta / 0.8);
+            var se = smooth(mySitT);
+            camera.position.x = mySeat.ax + (mySeat.x - mySeat.ax) * se;
+            camera.position.z = mySeat.az + (mySeat.z - mySeat.az) * se;
+            camera.position.y = 1.6 - 0.45 * se;
+            if (mySitT < 1) eulerY += angDiff(eulerY, mySeat.yaw - Math.PI) * Math.min(1, delta * 4);   // turn to face the way the bench faces
+          }
+        }
+        if (!mySeat) {
+          var speed = 3.8 * delta;
+          camera.position.addScaledVector(forwardVec, f * speed);
+          camera.position.addScaledVector(rightVec, r * speed);
 
-        camera.position.x = Math.max(-11.3, Math.min(11.3, camera.position.x));
-        camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
+          camera.position.x = Math.max(-11.3, Math.min(11.3, camera.position.x));
+          camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
+          camera.position.y += (1.6 - camera.position.y) * Math.min(1, delta * 6);   // back up to standing height
+        }
 
         raycaster.setFromCamera({ x: 0, y: 0 }, camera);
         var hits = raycaster.intersectObjects(interactables);
@@ -2141,6 +2182,26 @@
             audioUi.classList.remove('visible');
           }
           currentTargetId = null;
+        }
+
+        nearSeatNow = null;
+        if (!mySeat) {
+          var nsd = 1.8;
+          SEATS.forEach(function(st) {
+            if (st.occ) return;
+            var sd = Math.min(Math.hypot(st.ax - camera.position.x, st.az - camera.position.z), Math.hypot(st.x - camera.position.x, st.z - camera.position.z));
+            if (sd < nsd) { nsd = sd; nearSeatNow = st; }
+          });
+        }
+        var showSit = !!nearSeatNow || (mySeat && mySitT >= 0.9);
+        sitBtn.style.display = (isMobileMode && showSit) ? 'inline-block' : 'none';
+        if (showSit) {
+          sitBtn.textContent = mySeat ? 'Stand' : 'Sit';
+          var sitTxt = mySeat ? (isMobileMode ? 'Seated' : 'Move to stand up') : (isMobileMode ? 'Bench nearby' : 'Press [ E ] to sit');
+          hintText.textContent = currentLookAtTarget && !isMobileMode ? hintText.textContent + '   ·   ' + (mySeat ? 'move to stand' : '[ E ] to sit') : sitTxt;
+          promptHint.classList.add('visible');
+        } else {
+          sitBtn.style.display = 'none';
         }
 
         if (currentAudio && !currentAudio.paused && currentAudio.duration) {
