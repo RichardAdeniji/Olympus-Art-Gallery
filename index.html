@@ -162,15 +162,17 @@
 
     .inspect-header {
       display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
       justify-content: space-between;
-      align-items: baseline;
+      align-items: center;
       border-bottom: 1px solid rgba(255, 255, 255, 0.15);
       padding-bottom: 10px;
     }
 
     .inspect-info {
       display: grid;
-      grid-template-columns: 2fr 1fr;
+      grid-template-columns: 1fr;
       gap: 24px;
       border-top: 1px solid rgba(255, 255, 255, 0.15);
       padding-top: 14px;
@@ -207,6 +209,9 @@
       text-transform: uppercase;
     }
     .buy-btn.secondary { background: transparent; color: #f5f4ef; border: 1px solid #6f6b61; }
+    .inspect-artist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    .inspect-artist-row .buy-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .inspect-artist-row .buy-btn { padding: 7px 14px; font-size: 0.75rem; }
     .buy-none { font-size: 0.85rem; color: #6f6b61; font-style: italic; }
 
     .delivery-form {
@@ -609,6 +614,9 @@
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
   <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
+  <!-- Visitor counts: Vercel Web Analytics (switch it on in your Vercel project under Analytics) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
 </head>
 <body>
   <div id="err" style="display:none;position:absolute;left:10px;right:10px;top:10px;z-index:100;background:#5a1111;color:#fff;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px"></div>
@@ -650,30 +658,21 @@
     <button class="close-inspect" id="modal-close-btn">✕ Close</button>
     <div class="inspect-container">
       <div class="inspect-header">
-        <div class="inspect-artist-block">
-          <span class="artist-tab active" id="artist-label">Artist</span>
-          <div class="inspect-socials" id="inspect-socials"></div>
-        </div>
-        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
-      </div>
-
-      <div class="inspect-frame">
-        <img id="inspect-img" src="" alt="Artwork View">
-      </div>
-
-      <div class="inspect-info" id="inspect-info">
-        <div class="inspect-about-block">
-          <div class="info-label">About</div>
-          <p id="inspect-about"></p>
-        </div>
+        <div class="inspect-artist-row">
+          <div class="inspect-artist-block">
+            <span class="artist-tab active" id="artist-label">Artist</span>
+            <div class="inspect-socials" id="inspect-socials"></div>
+          </div>
         <div class="inspect-buy-block">
-          <div class="info-label">Buy</div>
           <div class="buy-row">
             <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
             <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
             <span id="buy-none" class="buy-none">Not available yet</span>
           </div>
         </div>
+        </div>
+        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
+      </div>
 
         <div class="delivery-form" id="delivery-form" hidden>
           <div class="info-label">Delivery details</div>
@@ -693,6 +692,17 @@
           </div>
           <p class="del-note">These details are sent to KRE8 with your order so it can be delivered.</p>
         </div>
+
+      <div class="inspect-frame">
+        <img id="inspect-img" src="" alt="Artwork View">
+      </div>
+
+      <div class="inspect-info" id="inspect-info">
+        <div class="inspect-about-block">
+          <div class="info-label">About</div>
+          <p id="inspect-about"></p>
+        </div>
+
       </div>
 
       <div class="audio-player-bar">
@@ -708,7 +718,6 @@
   <div id="overlay">
     <h1>Virtual Art Gallery</h1>
     <p>Please select your device to enter the exhibition</p>
-    <input id="visitor-name" maxlength="16" placeholder="Your name (optional)" autocomplete="off" style="margin:-12px 0 26px;padding:10px 14px;width:220px;text-align:center;background:#1a1a1f;border:1px solid #3a3a40;border-radius:4px;color:#f5f4ef;font-size:16px;user-select:text;-webkit-user-select:text;">
     <div class="btn-container">
       <button class="device-btn" id="btn-desktop">Desktop</button>
       <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
@@ -841,6 +850,7 @@
     function showInfo(t) {
       var info = ARTWORK_INFO[t.id] || {};
       infoBox.style.display = t.imgSrc ? '' : 'none';   // empty frames have nothing to show
+      document.querySelector('.inspect-buy-block').style.display = t.imgSrc ? '' : 'none';
       delForm.hidden = true;
       delError.textContent = '';
       aboutEl.textContent = info.about || 'Details coming soon.';
@@ -2015,8 +2025,7 @@
     var myId = Math.random().toString(36).slice(2, 10), myName = 'Guest';
     var remotes = {}, netSock = null, netLast = 0, netSent = { x: 1e9, z: 1e9, y: 1e9 }, netStarted = false;
     function startMultiplayer() {
-      var inp = document.getElementById('visitor-name');
-      myName = (inp && inp.value.trim().slice(0, 16)) || ('Guest ' + (1000 + Math.floor(Math.random() * 9000)));
+      myName = 'Guest ' + (1000 + Math.floor(Math.random() * 9000));
       if (!MULTIPLAYER_URL || netStarted) return;
       netStarted = true; netConnect();
     }
