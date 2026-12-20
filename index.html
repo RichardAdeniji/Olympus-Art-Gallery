@@ -596,7 +596,7 @@
     .np-title { font-size: 1rem; letter-spacing: 1px; }
     .np-artist { font-size: 0.8rem; color: #cfcabd; letter-spacing: 1px; margin-top: 2px; }
 
-    #music-btn {
+    #music-btn, #skip-btn {
       position: absolute;
       top: 25px;
       right: 25px;
@@ -621,6 +621,7 @@
 <body>
   <div id="err" style="display:none;position:absolute;left:10px;right:10px;top:10px;z-index:100;background:#5a1111;color:#fff;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px"></div>
     <button id="music-btn">♪ Music on</button>
+    <button id="skip-btn">Skip ›</button>
   <div id="now-playing">
     <div class="np-label">Now playing</div>
     <div class="np-title" id="np-title"></div>
@@ -953,6 +954,8 @@
         musicBtn.style.top = '80px'; musicBtn.style.right = '12px';
         nowPlaying.style.top = '125px'; nowPlaying.style.right = '12px';
       }
+      skipBtn.style.display = 'block';
+      placeSkip();
       startMusic();
     }
 
@@ -1297,8 +1300,26 @@
       musicOn = !musicOn;
       if (musicOn) startMusic(); else bgMusic.pause();
       musicBtn.textContent = musicOn ? '♪ Music on' : '♪ Music off';
+      placeSkip();
     }
     musicBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleMusic(); });
+
+    // Skip button sits just left of the music button
+    var skipBtn = document.getElementById('skip-btn');
+    function placeSkip() {
+      skipBtn.style.top = musicBtn.style.top || '25px';
+      skipBtn.style.right = ((isMobileMode ? 12 : 25) + musicBtn.offsetWidth + 8) + 'px';
+    }
+    function skipTrack() {
+      if (!bgMusic.getAttribute('src')) return;
+      musicPos++;
+      if (musicPos >= musicOrder.length) shuffleMusic(musicOrder[musicOrder.length - 1]);
+      bgMusic.src = musicOrder[musicPos];
+      if (!musicOn) { musicOn = true; musicBtn.textContent = '♪ Music on'; placeSkip(); }
+      playMusic();
+    }
+    skipBtn.addEventListener('click', function(e) { e.stopPropagation(); skipTrack(); });
+    window.addEventListener('keydown', function(e) { if (typingInField(e)) return; if (e.code === 'KeyN' && active) skipTrack(); });
     function typingInField(e) { var t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
     window.addEventListener('keydown', function(e) { if (typingInField(e)) return; if (e.code === 'KeyM' && active) toggleMusic(); });
 
@@ -1330,10 +1351,20 @@
     }
 
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
+    // ---- EXCLUSIVE SCREENING ----
+    // true  = only the paintings listed below are shown; every other frame stays on the wall, empty.
+    // false = the full exhibition (a complete copy is also saved as index-full-view.html).
+    var EXCLUSIVE_SCREENING = true;
+    var SCREENING_SHOW = ['ash-03', 'monty-03', 'aka-02', 'nuel-03', 'saint-iman-01', 'wope-02'];
+    function isScreened(src) {
+      var base = src.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
+      return SCREENING_SHOW.indexOf(base) >= 0;
+    }
     var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1 };
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
     function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
+      if (EXCLUSIVE_SCREENING && imageSrc && !isScreened(imageSrc)) imageSrc = null;   // frame stays, painting doesn't
       var group = new THREE.Group();
 
       var canvasMat = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
@@ -1361,6 +1392,23 @@
         }
       }
       buildDeco(w, h);
+
+      // frames with no painting say so on the canvas
+      if (!imageSrc) {
+        var lc = document.createElement('canvas');
+        lc.width = 1024; lc.height = Math.max(128, Math.round(1024 * h / w));
+        var lx = lc.getContext('2d');
+        var fpx = Math.round(0.17 / w * 1024);   // same physical letter height on every frame
+        lx.font = '600 ' + fpx + 'px Georgia, serif';
+        lx.textAlign = 'center'; lx.textBaseline = 'middle';
+        lx.fillStyle = 'rgba(245, 244, 239, 0.62)';
+        lx.fillText('TO BE DISPLAYED', lc.width / 2, lc.height / 2 - fpx * 0.7);
+        lx.fillText('IN THE MAIN EVENT', lc.width / 2, lc.height / 2 + fpx * 0.7);
+        var lt = new THREE.CanvasTexture(lc);
+        var label = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({ map: lt, transparent: true, toneMapped: false }));
+        label.position.z = 0.006;
+        group.add(label);
+      }
 
       if (imageSrc) {
         textureLoader.load(imageSrc, function(tex) {
@@ -1514,7 +1562,7 @@
       if (!active || !isMobileMode || isInspecting) return;
       for (var i = 0; i < e.changedTouches.length; i++) {
         var t = e.changedTouches[i];
-        if (t.target && t.target.closest && t.target.closest('#prompt-hint, #music-btn')) continue;
+        if (t.target && t.target.closest && t.target.closest('#prompt-hint, #music-btn, #skip-btn')) continue;
         if (touchMoveId === null && inJoystick(t)) {
           touchMoveId = t.identifier;
           handleJoystick(t);
