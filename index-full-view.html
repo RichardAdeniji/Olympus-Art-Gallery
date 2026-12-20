@@ -1,0 +1,2254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>Virtual Art Gallery - Olympus</title>
+  <style>
+    body {
+      margin: 0;
+      overflow: hidden;
+      background: #000;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      touch-action: none;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    #crosshair {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 6px;
+      height: 6px;
+      background: rgba(255, 255, 255, 0.75);
+      border: 1px solid rgba(0, 0, 0, 0.4);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    /* Top Left Desktop Navigation Overlay */
+    #nav-instructions {
+      position: absolute;
+      top: 25px;
+      left: 25px;
+      background: rgba(18, 18, 22, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
+      padding: 14px 18px;
+      color: #f5f4ef;
+      z-index: 20;
+      font-size: 0.82rem;
+      line-height: 1.6;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.4);
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      pointer-events: none;
+    }
+
+    #nav-instructions.hidden {
+      opacity: 0;
+      visibility: hidden;
+    }
+
+    #nav-instructions h4 {
+      margin: 0 0 8px 0;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #f5f4ef;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 4px;
+    }
+
+    #nav-instructions ul {
+      margin: 0;
+      padding-left: 16px;
+      color: #aaa;
+    }
+
+    #nav-instructions li span {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    #overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.95);
+      color: #f5f4ef;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 30;
+      text-align: center;
+      padding: 20px;
+    }
+
+    #overlay h1 {
+      font-family: Georgia, 'Times New Roman', serif;
+      margin: 0 0 10px 0;
+      letter-spacing: 3px;
+      font-weight: 300;
+      text-transform: uppercase;
+      font-size: 1.8rem;
+    }
+
+    #overlay p {
+      margin: 0 0 30px 0;
+      color: #a09a8e;
+      font-size: 0.95rem;
+    }
+
+    .btn-container {
+      display: flex;
+      gap: 20px;
+    }
+
+    .device-btn {
+      background: transparent;
+      border: 2px solid #555;
+      color: #f5f4ef;
+      padding: 14px 28px;
+      font-size: 1rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .device-btn:hover {
+      background: #f5f4ef;
+      color: #111;
+      border-color: #f5f4ef;
+    }
+
+    /* Minimalist Clean Inspect Modal */
+    #inspect-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(12, 12, 15, 0.95);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: center;
+      z-index: 40;
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
+      overflow-y: auto;
+      touch-action: pan-y;
+      overscroll-behavior: contain;
+    }
+
+    #inspect-modal.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    .inspect-container {
+      margin: auto;
+      padding: 56px 0 28px;
+      width: min(85vw, 750px);
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      color: #f5f4ef;
+    }
+
+    .inspect-header {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 20px;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+      padding-bottom: 10px;
+    }
+
+    .inspect-info {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.15);
+      padding-top: 14px;
+    }
+    .info-label {
+      font-size: 0.7rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #8d897d;
+      margin-bottom: 6px;
+    }
+    #inspect-about {
+      margin: 0;
+      font-size: 0.9rem;
+      line-height: 1.6;
+      color: #d8d4c8;
+      white-space: pre-line;
+    }
+    #inspect-about.muted { color: #6f6b61; font-style: italic; }
+    .buy-row { display: flex; flex-direction: column; align-items: stretch; gap: 8px; }
+    .buy-btn {
+      display: block;
+      background: #f5f4ef;
+      color: #111;
+      text-decoration: none;
+      text-align: center;
+      border: none;
+      font-family: inherit;
+      cursor: pointer;
+      padding: 10px 18px;
+      border-radius: 4px;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .buy-btn.secondary { background: transparent; color: #f5f4ef; border: 1px solid #6f6b61; }
+    .inspect-artist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
+    .inspect-artist-row .buy-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .inspect-artist-row .buy-btn { padding: 7px 14px; font-size: 0.75rem; }
+    .buy-none { font-size: 0.85rem; color: #6f6b61; font-style: italic; }
+
+    .delivery-form {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 6px;
+      padding: 14px;
+    }
+    .delivery-form[hidden] { display: none; }
+    .delivery-form label { display: flex; flex-direction: column; gap: 4px; font-size: 0.75rem; letter-spacing: 1px; text-transform: uppercase; color: #9a968a; }
+    .delivery-form input, .delivery-form textarea {
+      background: #1a1a1f;
+      border: 1px solid #3a3a40;
+      border-radius: 4px;
+      color: #f5f4ef;
+      font-family: inherit;
+      font-size: 16px;
+      padding: 10px;
+      width: 100%;
+      box-sizing: border-box;
+      user-select: text;
+      -webkit-user-select: text;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+    .delivery-form textarea { resize: vertical; }
+    .del-error { min-height: 1em; font-size: 0.8rem; color: #ff8a80; }
+    .del-actions { display: flex; gap: 10px; align-items: center; }
+    .del-actions .buy-btn { flex: 1; }
+    .del-cancel { background: none; border: none; color: #9a968a; cursor: pointer; font-size: 0.85rem; letter-spacing: 1px; text-transform: uppercase; padding: 10px; }
+    .del-note { margin: 0; font-size: 0.72rem; color: #6f6b61; }
+    @media (max-width: 600px) { .inspect-info { grid-template-columns: 1fr; gap: 14px; } }
+
+    .inspect-artist-block {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .inspect-socials {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+    }
+
+    .inspect-socials a {
+      color: #cfcabd;
+      text-decoration: none;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
+      padding-bottom: 1px;
+    }
+
+    .artist-switcher {
+      display: flex;
+      gap: 15px;
+      font-size: 0.95rem;
+      letter-spacing: 1px;
+    }
+
+    .artist-tab {
+      background: none;
+      border: none;
+      color: #777;
+      cursor: pointer;
+      padding: 0;
+      font-size: 0.95rem;
+      transition: color 0.2s;
+    }
+
+    .artist-tab.active {
+      color: #f5f4ef;
+      text-decoration: underline;
+      text-underline-offset: 6px;
+    }
+
+    .inspect-title {
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #aaa;
+      margin: 0;
+    }
+
+    .inspect-frame {
+      width: 100%;
+      height: min(420px, 45vh);
+      background: #1a1a1f;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inspect-frame img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .audio-player-bar {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      background: rgba(25, 25, 30, 0.8);
+      padding: 14px 20px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    .play-pause-btn {
+      background: none;
+      border: none;
+      color: #f5f4ef;
+      cursor: pointer;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .audio-track-line {
+      flex-grow: 1;
+      height: 3px;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 2px;
+      position: relative;
+      cursor: pointer;
+    }
+
+    .audio-track-progress {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0%;
+      height: 100%;
+      background: #f5f4ef;
+    }
+
+    .audio-time {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      color: #aaa;
+      min-width: 45px;
+      text-align: right;
+    }
+
+    .close-inspect {
+      position: fixed;
+      z-index: 5;
+      top: 16px;
+      right: 24px;
+      background: rgba(12, 12, 15, 0.85);
+      padding: 6px 10px;
+      border-radius: 4px;
+      border: none;
+      color: #aaa;
+      font-size: 1rem;
+      cursor: pointer;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+    .close-inspect:hover { color: #fff; }
+
+    #audio-player-ui {
+      position: absolute;
+      top: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: rgba(20, 20, 24, 0.85);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      color: #f5f4ef;
+      padding: 12px 24px;
+      border-radius: 30px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.3s ease, transform 0.3s ease;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    #audio-player-ui.visible {
+      opacity: 1;
+      visibility: visible;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .audio-icon {
+      width: 10px;
+      height: 10px;
+      background: #f5f4ef;
+      border-radius: 50%;
+    }
+
+    .audio-info h4 {
+      margin: 0;
+      font-size: 0.85rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: #fff;
+    }
+
+    .audio-info p {
+      margin: 2px 0 0 0;
+      font-size: 0.9rem;
+      font-weight: 300;
+      color: #aaa;
+    }
+
+    #prompt-hint {
+      position: absolute;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(0,0,0,0.8);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #f5f4ef;
+      padding: 10px 20px;
+      border-radius: 25px;
+      font-size: 0.9rem;
+      letter-spacing: 1px;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: none;
+      cursor: pointer;
+    }
+    #prompt-hint.visible { opacity: 1; pointer-events: auto; }
+
+    #joystick-zone {
+      position: absolute;
+      bottom: 40px;
+      left: 40px;
+      width: 100px;
+      height: 100px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: none;
+      z-index: 20;
+    }
+
+    #joystick-knob {
+      position: absolute;
+      top: 30px;
+      left: 30px;
+      width: 40px;
+      height: 40px;
+      background: rgba(200, 190, 175, 0.6);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+  
+    /* Mobile tutorial overview */
+    #tutorial {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 10, 12, 0.85);
+      color: #f5f4ef;
+      z-index: 35;
+      display: none;
+    }
+    .tut-top {
+      position: absolute;
+      top: 16px;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      text-align: center;
+    }
+    .tut-top h2 {
+      margin: 0;
+      font-family: Georgia, 'Times New Roman', serif;
+      font-weight: 300;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-size: 1.2rem;
+    }
+    #tut-ok {
+      background: #f5f4ef;
+      color: #111;
+      border: none;
+      border-radius: 4px;
+      padding: 10px 26px;
+      font-size: 0.95rem;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+    .tut-label {
+      font-size: 0.85rem;
+      line-height: 1.5;
+      color: #d8d4c8;
+    }
+    .tut-label b { color: #fff; display: block; letter-spacing: 1.5px; text-transform: uppercase; margin-bottom: 2px; }
+    .tut-move-label {
+      position: absolute;
+      left: 20px;
+      bottom: 160px;
+      width: min(42vw, 230px);
+    }
+    .tut-move-ring {
+      position: absolute;
+      left: 40px;
+      bottom: 40px;
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      border: 2px solid #f5f4ef;
+      animation: tutPulse 1.6s ease-in-out infinite;
+    }
+    .tut-move-ring::after {
+      content: '';
+      position: absolute;
+      top: 30px; left: 30px;
+      width: 40px; height: 40px;
+      border-radius: 50%;
+      background: rgba(200, 190, 175, 0.8);
+      animation: tutKnob 2.4s ease-in-out infinite;
+    }
+    .tut-look-area {
+      position: absolute;
+      top: 100px;
+      bottom: 20px;
+      left: 52%;
+      right: 20px;
+      border: 2px dashed rgba(245, 244, 239, 0.6);
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 10px;
+      gap: 16px;
+    }
+    .tut-finger {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(245, 244, 239, 0.85);
+      animation: tutDrag 2s ease-in-out infinite;
+    }
+    @keyframes tutPulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+    @keyframes tutKnob { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(0, -24px); } 75% { transform: translate(0, 24px); } }
+    @keyframes tutDrag { 0%, 100% { transform: translateX(-36px); } 50% { transform: translateX(36px); } }
+  
+    #now-playing {
+      position: absolute;
+      top: 70px;
+      right: 25px;
+      background: rgba(18, 18, 22, 0.9);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 10px 16px;
+      color: #f5f4ef;
+      z-index: 20;
+      pointer-events: none;
+      opacity: 0;
+      transform: translateY(-8px);
+      transition: opacity 0.5s ease, transform 0.5s ease;
+      max-width: 220px;
+    }
+    #now-playing.visible { opacity: 1; transform: translateY(0); }
+    .np-label { font-size: 0.65rem; letter-spacing: 2px; text-transform: uppercase; color: #9a968a; margin-bottom: 4px; }
+    .np-title { font-size: 1rem; letter-spacing: 1px; }
+    .np-artist { font-size: 0.8rem; color: #cfcabd; letter-spacing: 1px; margin-top: 2px; }
+
+    #music-btn, #skip-btn {
+      position: absolute;
+      top: 25px;
+      right: 25px;
+      background: rgba(18, 18, 22, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 20px;
+      padding: 8px 14px;
+      color: #f5f4ef;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      z-index: 20;
+      display: none;
+      cursor: pointer;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
+  <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
+  <!-- Visitor counts: Vercel Web Analytics (switch it on in your Vercel project under Analytics) -->
+  <script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</head>
+<body>
+  <div id="err" style="display:none;position:absolute;left:10px;right:10px;top:10px;z-index:100;background:#5a1111;color:#fff;padding:10px;font:12px/1.4 monospace;white-space:pre-wrap;pointer-events:none;border-radius:6px"></div>
+    <button id="music-btn">♪ Music on</button>
+    <button id="skip-btn">Skip ›</button>
+  <div id="now-playing">
+    <div class="np-label">Now playing</div>
+    <div class="np-title" id="np-title"></div>
+    <div class="np-artist" id="np-artist"></div>
+  </div>
+  <div id="crosshair"></div>
+
+  <!-- Top-Left Navigation Instructions HUD -->
+  <div id="nav-instructions">
+    <h4>Controls</h4>
+    <ul>
+      <li><span>W, A, S, D</span> / <span>Arrows</span> : Move</li>
+      <li><span>Mouse</span> : Look around</li>
+      <li><span>I</span> : Inspect Artwork</li>
+      <li><span>M</span> : Music on/off</li>
+      <li><span>ESC</span> : Release Mouse / Exit</li>
+    </ul>
+  </div>
+
+  <div id="prompt-hint">
+    <span id="hint-text">Press [ I ] to Inspect Artwork</span>
+    <button id="inspect-action-btn" style="background:#f5f4ef; border:none; color:#111; padding:6px 12px; border-radius:4px; font-weight:600; cursor:pointer; display:none;">Inspect</button>
+    <button id="sit-action-btn" style="background:#f5f4ef; border:none; color:#111; padding:6px 12px; border-radius:4px; font-weight:600; cursor:pointer; display:none;">Sit</button>
+  </div>
+
+  <div id="audio-player-ui">
+    <div class="audio-icon"></div>
+    <div class="audio-info">
+      <h4 id="audio-artist">Audio Guide</h4>
+      <p id="audio-title">Listening to exhibition track...</p>
+    </div>
+  </div>
+
+  <!-- Inspect Modal -->
+  <div id="inspect-modal">
+    <button class="close-inspect" id="modal-close-btn">✕ Close</button>
+    <div class="inspect-container">
+      <div class="inspect-header">
+        <div class="inspect-artist-row">
+          <div class="inspect-artist-block">
+            <span class="artist-tab active" id="artist-label">Artist</span>
+            <div class="inspect-socials" id="inspect-socials"></div>
+          </div>
+        <div class="inspect-buy-block">
+          <div class="buy-row">
+            <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
+            <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
+            <span id="buy-none" class="buy-none">Not available yet</span>
+          </div>
+        </div>
+        </div>
+        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
+      </div>
+
+        <div class="delivery-form" id="delivery-form" hidden>
+          <div class="info-label">Delivery details</div>
+          <label>Full name
+            <input id="del-name" type="text" autocomplete="name" placeholder="First and last name">
+          </label>
+          <label>Delivery address
+            <textarea id="del-address" rows="3" autocomplete="street-address" placeholder="House number, street, city, state"></textarea>
+          </label>
+          <label>Phone number
+            <input id="del-phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="e.g. 0801 234 5678">
+          </label>
+          <div class="del-error" id="del-error"></div>
+          <div class="del-actions">
+            <button id="del-continue" class="buy-btn" type="button">Continue to KRE8</button>
+            <button id="del-cancel" class="del-cancel" type="button">Cancel</button>
+          </div>
+          <p class="del-note">These details are sent to KRE8 with your order so it can be delivered.</p>
+        </div>
+
+      <div class="inspect-frame">
+        <img id="inspect-img" src="" alt="Artwork View">
+      </div>
+
+      <div class="inspect-info" id="inspect-info">
+        <div class="inspect-about-block">
+          <div class="info-label">About</div>
+          <p id="inspect-about"></p>
+        </div>
+
+      </div>
+
+      <div class="audio-player-bar">
+        <button class="play-pause-btn" id="modal-audio-btn">▶</button>
+        <div class="audio-track-line" id="track-line">
+          <div class="audio-track-progress" id="track-progress"></div>
+        </div>
+        <div class="audio-time" id="audio-time">0:30</div>
+      </div>
+    </div>
+  </div>
+
+  <div id="overlay">
+    <h1>Virtual Art Gallery</h1>
+    <p>Please select your device to enter the exhibition</p>
+    <div class="btn-container">
+      <button class="device-btn" id="btn-desktop">Desktop</button>
+      <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+    </div>
+  </div>
+
+  <div id="joystick-zone">
+    <div id="joystick-knob"></div>
+  </div>
+
+  <!-- Mobile tutorial overview -->
+  <div id="tutorial">
+    <div class="tut-top">
+      <h2>How to explore</h2>
+      <button id="tut-ok">Got it</button>
+    </div>
+
+    <div class="tut-label tut-move-label">
+      <b>Move</b>
+      Hold the joystick and push it: up to walk forward, down to go back, left or right to step sideways.
+    </div>
+    <div class="tut-move-ring"></div>
+
+    <div class="tut-look-area">
+      <div class="tut-finger"></div>
+      <div class="tut-label">
+        <b>Look around</b>
+        Drag your finger anywhere in this area to turn and look up or down.
+      </div>
+    </div>
+  </div>
+
+  <script>
+    var errBox = document.getElementById('err');
+    function showError(msg) {
+      errBox.style.display = 'block';
+      errBox.textContent += msg + '\n';
+    }
+    window.addEventListener('error', function(e) {
+      showError('Error: ' + e.message + (e.lineno ? ' (line ' + e.lineno + ')' : ''));
+    });
+
+    var IS_MOBILE = /Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent) ||
+      (navigator.maxTouchPoints > 1 && /Mac/i.test(navigator.platform)) ||
+      (window.matchMedia && window.matchMedia('(pointer:coarse)').matches);
+
+    // Set to false to remove the simulated demo visitors
+    var DEMO_VISITORS = true;
+
+    var active = false;
+    var isMobileMode = false;
+    var isInspecting = false;
+    var currentLookAtTarget = null;
+
+    var overlay = document.getElementById('overlay');
+    var navInstructions = document.getElementById('nav-instructions');
+    var joystickZone = document.getElementById('joystick-zone');
+    var joystickKnob = document.getElementById('joystick-knob');
+    var tutorial = document.getElementById('tutorial');
+    var audioUi = document.getElementById('audio-player-ui');
+    var promptHint = document.getElementById('prompt-hint');
+    var hintText = document.getElementById('hint-text');
+    var inspectActionBtn = document.getElementById('inspect-action-btn');
+    var inspectModal = document.getElementById('inspect-modal');
+    
+    var audioArtistText = document.getElementById('audio-artist');
+    var audioTitleText = document.getElementById('audio-title');
+    var inspectTitle = document.getElementById('inspect-title');
+    var inspectImg = document.getElementById('inspect-img');
+    var modalAudioBtn = document.getElementById('modal-audio-btn');
+    var modalCloseBtn = document.getElementById('modal-close-btn');
+    var trackProgress = document.getElementById('track-progress');
+    var audioTimeDisplay = document.getElementById('audio-time');
+
+    // Put the artist's name here (shown in the inspect view)
+    var ARTIST_NAME = 'Featured Artist';
+    var activeArtist = ARTIST_NAME;
+    document.getElementById('artist-label').textContent = ARTIST_NAME;
+
+    // Artists and their social links. Add more entries to a "socials" list whenever you have them.
+    var ARTISTS = {
+      'Featured Artist': { socials: [] },   // centre landscape piece (empty for now)
+      'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] },
+      'Monty': { socials: [] },
+      'Ash': { socials: [] },
+      'Nuel': { socials: [] },
+      'Saint Iman': { socials: [] },
+      'Wope': { socials: [] }
+    };
+    // About text and KRE8 links for each artwork.
+    //   about          the description shown under the image
+    //   digital        link to the drop payment page on KRE8      (leave '' if there is no digital version)
+    //   digitalPrice   e.g. '₦20,000' (optional, shown on the button)
+    //   physical       link to the KRE8 page visitors continue to after giving delivery details ('' if not for sale as a print/original)
+    //   physicalPrice  e.g. '₦150,000' (optional)
+    // The comment on each line says which piece it is.
+    var ARTWORK_INFO = {
+      painting_1: { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 3  (empty landscape)
+      north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (ash-01)
+      north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (ash-02)
+      north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
+      south_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
+      south_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
+      east_tl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
+      east_ml:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
+      east_bl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
+      east_tr:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 10
+      east_mr:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 11
+      east_br:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 12
+      south_2:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 13
+      north_4:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 14
+      north_5:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 15
+      north_6:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 16
+      south_4:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 17
+      south_5:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 18
+      south_6:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }  // UNTITLED 19
+    };
+    var infoBox = document.getElementById('inspect-info');
+    var aboutEl = document.getElementById('inspect-about');
+    var buyDigital = document.getElementById('buy-digital');
+    var buyPhysical = document.getElementById('buy-physical');
+    var buyNone = document.getElementById('buy-none');
+    var delForm = document.getElementById('delivery-form');
+    var delName = document.getElementById('del-name');
+    var delAddress = document.getElementById('del-address');
+    var delPhone = document.getElementById('del-phone');
+    var delError = document.getElementById('del-error');
+    function validLink(u) { return !!u && /^https?:\/\//i.test(u); }
+
+    function showInfo(t) {
+      var info = ARTWORK_INFO[t.id] || {};
+      infoBox.style.display = t.imgSrc ? '' : 'none';   // empty frames have nothing to show
+      document.querySelector('.inspect-buy-block').style.display = t.imgSrc ? '' : 'none';
+      delForm.hidden = true;
+      delError.textContent = '';
+      aboutEl.textContent = info.about || 'Details coming soon.';
+      aboutEl.classList.toggle('muted', !info.about);
+      var hasD = validLink(info.digital), hasP = validLink(info.physical);
+      buyDigital.style.display = hasD ? '' : 'none';
+      if (hasD) {
+        buyDigital.href = info.digital;
+        buyDigital.textContent = 'Digital' + (info.digitalPrice ? ' · ' + info.digitalPrice : '');
+      }
+      buyPhysical.style.display = hasP ? '' : 'none';
+      if (hasP) buyPhysical.textContent = 'Physical' + (info.physicalPrice ? ' · ' + info.physicalPrice : '');
+      buyNone.style.display = (hasD || hasP) ? 'none' : '';
+    }
+
+    // Physical purchase: collect delivery details, then continue to the KRE8 page with them attached
+    buyPhysical.addEventListener('click', function() {
+      delForm.hidden = false;
+      delError.textContent = '';
+      delName.focus();
+      delForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
+    [delName, delAddress, delPhone].forEach(function(el) {
+      el.addEventListener('input', function() { delError.textContent = ''; });
+    });
+    document.getElementById('del-cancel').addEventListener('click', function() {
+      delForm.hidden = true;
+    });
+    document.getElementById('del-continue').addEventListener('click', function() {
+      var name = delName.value.trim(), address = delAddress.value.trim(), phone = delPhone.value.trim();
+      var digits = phone.replace(/\D/g, '');
+      if (name.length < 3) { delError.textContent = 'Please enter your full name.'; delName.focus(); return; }
+      if (address.length < 10) { delError.textContent = 'Please enter your full delivery address.'; delAddress.focus(); return; }
+      if (digits.length < 10 || digits.length > 15) { delError.textContent = 'Please enter a valid phone number.'; delPhone.focus(); return; }
+      var t = currentLookAtTarget, info = t && ARTWORK_INFO[t.id];
+      var u;
+      try { u = new URL(info.physical); } catch (e) { delError.textContent = 'This piece is not available to order yet.'; return; }
+      u.searchParams.set('type', 'physical');
+      u.searchParams.set('item', t.id);
+      u.searchParams.set('title', t.title);
+      u.searchParams.set('name', name);
+      u.searchParams.set('address', address);
+      u.searchParams.set('phone', phone);
+      var w = window.open(u.toString(), '_blank');
+      if (w) { try { w.opener = null; } catch (e) {} }
+      else { window.location.href = u.toString(); }   // pop-up blocked: continue in this tab
+      delForm.hidden = true;
+    });
+
+    var artistLabel = document.getElementById('artist-label');
+    var inspectSocials = document.getElementById('inspect-socials');
+    function showArtist(name) {
+      artistLabel.textContent = name;
+      inspectSocials.innerHTML = '';
+      var info = ARTISTS[name];
+      if (!info) return;
+      info.socials.forEach(function(sc) {
+        var a = document.createElement('a');
+        a.href = sc.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
+        a.textContent = sc.label;
+        inspectSocials.appendChild(a);
+      });
+    }
+
+    document.getElementById('btn-desktop').addEventListener('click', function() {
+      isMobileMode = false;
+      inspectActionBtn.style.display = 'none';
+      hintText.textContent = 'Press [ I ] to Inspect Artwork';
+      navInstructions.style.display = 'block';
+      unlockAudio();
+      if (document.body.requestPointerLock) document.body.requestPointerLock();
+      startExperience();
+    });
+
+    document.getElementById('btn-mobile').addEventListener('click', function() {
+      isMobileMode = true;
+      inspectActionBtn.style.display = 'inline-block';
+      hintText.textContent = 'Artwork in view';
+      navInstructions.style.display = 'none';
+      joystickZone.style.display = 'block';
+      unlockAudio();
+      overlay.style.display = 'none';
+      tutorial.style.display = 'block';
+    });
+
+    if (IS_MOBILE) document.getElementById('btn-desktop').style.display = 'none';
+
+    document.getElementById('tut-ok').addEventListener('click', function() {
+      tutorial.style.display = 'none';
+      startExperience();
+    });
+
+    function startExperience() {
+      overlay.style.display = 'none';
+      active = true;
+      musicBtn.style.display = 'block';
+      startMultiplayer();
+      if (isMobileMode) {
+        musicBtn.style.top = '80px'; musicBtn.style.right = '12px';
+        nowPlaying.style.top = '125px'; nowPlaying.style.right = '12px';
+      }
+      skipBtn.style.display = 'block';
+      placeSkip();
+      startMusic();
+    }
+
+    document.addEventListener('pointerlockchange', function() {
+      if (document.pointerLockElement !== document.body && !isMobileMode && active && !isInspecting) {
+        overlay.style.display = 'flex';
+        active = false;
+      }
+    });
+
+    if (typeof THREE === 'undefined') {
+      showError('Three.js failed to load (check your internet connection).');
+      throw new Error('THREE not loaded');
+    }
+    var scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x111114);
+
+    var camera = new THREE.PerspectiveCamera(95, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.rotation.order = 'YXZ';
+    
+    // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
+    camera.position.set(-10, 1.6, 0);
+
+    var renderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: !IS_MOBILE, powerPreference: 'high-performance' });
+    } catch (e) {
+      showError('WebGL could not start on this device: ' + e.message);
+      throw e;
+    }
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
+    renderer.domElement.style.display = 'block';
+    renderer.domElement.addEventListener('webglcontextlost', function() { showError('WebGL context lost (device ran out of graphics memory).'); });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.0;
+    document.body.appendChild(renderer.domElement);
+
+    // Original clean neutral gallery ambient lighting
+    var hemiLight = new THREE.HemisphereLight(0xe6e9f0, 0x2a2420, 0.6);
+    scene.add(hemiLight);
+    if (IS_MOBILE) {
+      // Phones can't handle ~14 spotlights per pixel, so use flat fill light instead
+      hemiLight.intensity = 1.1;
+      scene.add(new THREE.AmbientLight(0xffffff, 0.6));
+    }
+
+    // Precise Spotlighting Function with Warm Tones (Hex 0xffd8a6) over the paintings
+    function addIndividualPaintingSpotlight(x, y, z, rotY, frameHeight) {
+      if (IS_MOBILE) return;
+      var h = frameHeight || 2.0;
+      var offset = 0.35;
+      var lightX = x;
+      var lightZ = z;
+
+      if (Math.abs(rotY - 0) < 0.1) { lightZ += offset; }
+      else if (Math.abs(rotY - Math.PI) < 0.1) { lightZ -= offset; }
+      else if (Math.abs(rotY - (-Math.PI / 2)) < 0.1) { lightX -= offset; }
+      else if (Math.abs(rotY - (Math.PI / 2)) < 0.1) { lightX += offset; }
+
+      var lightPosY = y + (h / 2) + 0.3;
+      var light = new THREE.SpotLight(0xffd8a6, 1.8, 8, Math.PI / 6, 0.8, 1.5);
+      light.position.set(lightX, lightPosY, lightZ);
+
+      var targetObj = new THREE.Object3D();
+      targetObj.position.set(x, y, z);
+      scene.add(targetObj);
+      light.target = targetObj;
+      scene.add(light);
+    }
+
+    var floorCanvas = document.createElement('canvas');
+    floorCanvas.width = 512; floorCanvas.height = 512;
+    var fctx = floorCanvas.getContext('2d');
+    var cell = 64, plank = cell / 3;
+    for (var r = 0; r < 8; r++) {
+      for (var c = 0; c < 8; c++) {
+        for (var k = 0; k < 3; k++) {
+          var tone = 28 + Math.floor(Math.random() * 18);
+          fctx.fillStyle = 'rgb(' + (tone + 14) + ',' + (tone + 5) + ',' + tone + ')';
+          var horiz = (r + c) % 2 === 0;
+          var px = c * cell + (horiz ? 0 : k * plank), py = r * cell + (horiz ? k * plank : 0);
+          fctx.fillRect(px, py, horiz ? cell : plank, horiz ? plank : cell);
+          fctx.strokeStyle = 'rgba(0,0,0,0.55)'; fctx.lineWidth = 1.5;
+          fctx.strokeRect(px, py, horiz ? cell : plank, horiz ? plank : cell);
+        }
+      }
+    }
+    var floorTexture = new THREE.CanvasTexture(floorCanvas);
+    floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
+    floorTexture.anisotropy = Math.min(IS_MOBILE ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
+    floorTexture.repeat.set(6, 4);
+
+    var floor = new THREE.Mesh(
+      new THREE.PlaneGeometry(24, 16),
+      new THREE.MeshStandardMaterial({ map: floorTexture, roughness: 0.3, metalness: 0.05 })
+    );
+    floor.rotation.x = -Math.PI / 2;
+    scene.add(floor);
+
+    function generateMarbleTexture() {
+      var canvas = document.createElement('canvas');
+      canvas.width = 1024; canvas.height = 1024;
+      var ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#ebe9e1';
+      ctx.fillRect(0, 0, 1024, 1024);
+
+      for (var i = 0; i < 28; i++) {
+        var grad = ctx.createRadialGradient(
+          Math.random() * 1024, Math.random() * 1024, 10,
+          Math.random() * 1024, Math.random() * 1024, 280
+        );
+        grad.addColorStop(0, 'rgba(200, 195, 185, 0.25)');
+        grad.addColorStop(1, 'rgba(235, 233, 225, 0)');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, 1024, 1024);
+      }
+
+      function drawVein(startX, startY, length, strokeColor, lineWidth) {
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth;
+        ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(startX, startY);
+        var x = startX, y = startY;
+        for (var j = 0; j < length; j++) {
+          x += (Math.random() - 0.5) * 16 + 2;
+          y += (Math.random() - 0.45) * 14;
+          ctx.lineTo(x, y);
+          if (Math.random() < 0.04 && lineWidth > 1) {
+            drawVein(x, y, length / 2, strokeColor, lineWidth * 0.6);
+          }
+        }
+        ctx.stroke();
+      }
+
+      for (var i = 0; i < 18; i++) drawVein(Math.random() * 1024, Math.random() * 1024, 90, 'rgba(105, 110, 115, 0.35)', 3.2);
+      for (var i = 0; i < 10; i++) drawVein(Math.random() * 1024, Math.random() * 1024, 60, 'rgba(150, 140, 125, 0.22)', 1.8);
+
+      var texture = new THREE.CanvasTexture(canvas);
+      texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+      return texture;
+    }
+
+    var wallHeight = 8.4;
+    var marbleTex = generateMarbleTexture();
+    var plasterCanvas = document.createElement('canvas');
+    plasterCanvas.width = plasterCanvas.height = 512;
+    var pctx = plasterCanvas.getContext('2d');
+    pctx.fillStyle = '#3a3d41'; pctx.fillRect(0, 0, 512, 512);
+    for (var n = 0; n < 9000; n++) {
+      var g = 50 + Math.floor(Math.random() * 22);
+      pctx.fillStyle = 'rgba(' + g + ',' + (g + 2) + ',' + (g + 6) + ',0.22)';
+      pctx.fillRect(Math.random() * 512, Math.random() * 512, 2, 2);
+    }
+    var plasterTex = new THREE.CanvasTexture(plasterCanvas);
+    plasterTex.wrapS = plasterTex.wrapT = THREE.RepeatWrapping;
+    var longWallTex = plasterTex.clone(); longWallTex.repeat.set(8, 3); longWallTex.needsUpdate = true;
+    var shortWallTex = plasterTex.clone(); shortWallTex.repeat.set(5, 3); shortWallTex.needsUpdate = true;
+    var marbleMatLong = new THREE.MeshStandardMaterial({ map: longWallTex, roughness: 0.92, metalness: 0 });
+    var marbleMatShort = new THREE.MeshStandardMaterial({ map: shortWallTex, roughness: 0.92, metalness: 0 });
+
+    // NORTH WALL
+    var northMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, wallHeight), marbleMatLong);
+    northMesh.position.set(0, wallHeight/2, -8);
+    scene.add(northMesh);
+
+    // SOUTH WALL
+    var southMesh = new THREE.Mesh(new THREE.PlaneGeometry(24, wallHeight), marbleMatLong);
+    southMesh.position.set(0, wallHeight/2, 8);
+    southMesh.rotation.y = Math.PI;
+    scene.add(southMesh);
+    
+    // EAST WALL
+    var eastWall = new THREE.Mesh(new THREE.PlaneGeometry(16, wallHeight), marbleMatShort);
+    eastWall.position.set(12, wallHeight / 2, 0);
+    eastWall.rotation.y = -Math.PI / 2;
+    scene.add(eastWall);
+
+    // WEST WALL (Entrance Door Wall)
+    var westWall = new THREE.Mesh(new THREE.PlaneGeometry(16, wallHeight), marbleMatShort);
+    westWall.position.set(-12, wallHeight / 2, 0);
+    westWall.rotation.y = Math.PI / 2;
+    scene.add(westWall);
+
+    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(24, 16), new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85 }));
+    ceiling.position.set(0, wallHeight, 0);
+    ceiling.rotation.x = Math.PI / 2;
+    scene.add(ceiling);
+
+    // Central skylight, as in the Orsay Impressionist gallery
+    var skylight = new THREE.Mesh(new THREE.PlaneGeometry(10, 4.4), new THREE.MeshBasicMaterial({ color: 0xf2f6ff }));
+    skylight.position.set(0, wallHeight - 0.02, 0);
+    skylight.rotation.x = Math.PI / 2;
+    scene.add(skylight);
+    var skyLight = new THREE.SpotLight(0xdfe9ff, 1.1, 30, Math.PI / 2.4, 0.9, 1);
+    skyLight.position.set(0, wallHeight - 0.4, 0);
+    skyLight.target.position.set(0, 0, 0);
+    scene.add(skyLight); scene.add(skyLight.target);
+
+    var stoneMat = new THREE.MeshStandardMaterial({ color: 0x8d887e, roughness: 0.8 });
+    var darkTrimMat = new THREE.MeshStandardMaterial({ color: 0x1c1d1f, roughness: 0.6 });
+    function addBox(w, h, d, x, y, z, mat) {
+      var m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+      m.position.set(x, y, z); scene.add(m); return m;
+    }
+    // skylight frame and mullions
+    addBox(10.3, 0.12, 0.15, 0, wallHeight - 0.06, 2.25, stoneMat);
+    addBox(10.3, 0.12, 0.15, 0, wallHeight - 0.06, -2.25, stoneMat);
+    addBox(0.15, 0.12, 4.5, 5.1, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.15, 0.12, 4.5, -5.1, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.08, 0.1, 4.4, -1.7, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.08, 0.1, 4.4, 1.7, wallHeight - 0.06, 0, stoneMat);
+    // baseboards and stone cornice
+    addBox(24, 0.35, 0.08, 0, 0.175, -7.96, darkTrimMat);
+    addBox(24, 0.35, 0.08, 0, 0.175, 7.96, darkTrimMat);
+    addBox(0.08, 0.35, 16, 11.96, 0.175, 0, darkTrimMat);
+    addBox(0.08, 0.35, 16, -11.96, 0.175, 0, darkTrimMat);
+    addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, -7.9, stoneMat);
+    addBox(24, 0.4, 0.2, 0, wallHeight - 0.2, 7.9, stoneMat);
+    addBox(0.2, 0.4, 16, 11.9, wallHeight - 0.2, 0, stoneMat);
+    addBox(0.2, 0.4, 16, -11.9, wallHeight - 0.2, 0, stoneMat);
+
+    function makeBench(x, z, rotY) {
+      var g = new THREE.Group();
+      var base = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.42, 3.4), stoneMat); base.position.y = 0.21;
+      var top = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.08, 3.3), darkTrimMat); top.position.y = 0.46;
+      g.add(base, top); g.position.set(x, 0, z); g.rotation.y = rotY; scene.add(g);
+    }
+    makeBench(8.4, 0, 0);
+    makeBench(0, 5.6, Math.PI / 2);
+
+    function buildColumns() {
+      var colMat = new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.3, metalness: 0.05 });
+      var colGeom = new THREE.CylinderGeometry(0.5, 0.6, wallHeight, 16);
+      
+      var xPositions = [-6, 0, 6];
+      var zPositions = [-3.5, 3.5];
+
+      for (var i = 0; i < xPositions.length; i++) {
+        for (var j = 0; j < zPositions.length; j++) {
+          var column = new THREE.Mesh(colGeom, colMat);
+          column.position.set(xPositions[i], wallHeight / 2, zPositions[j]);
+          scene.add(column);
+        }
+      }
+    }
+    buildColumns();
+
+    // Entrance wall: a big WhatsApp logo (no door). Inspecting it (I key / Inspect button) opens the group link.
+    function buildEntranceDoor() {
+      var WHATSAPP_LINK = 'https://chat.whatsapp.com/F05r9Mh0YyfKYT8evBNh4Y?s=cl&p=i&iam=2';
+      var waCanvas = document.createElement('canvas');
+      waCanvas.width = 1024; waCanvas.height = 1280;
+      var wa = waCanvas.getContext('2d');
+      wa.clearRect(0, 0, 1024, 1280);
+      wa.fillStyle = '#25D366';
+      wa.beginPath(); wa.arc(512, 512, 472, 0, Math.PI * 2); wa.fill();
+      wa.save(); wa.translate(512 - 12 * 30, 512 - 12 * 30); wa.scale(30, 30);
+      wa.fillStyle = '#ffffff';
+      wa.fill(new Path2D('M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z'));
+      wa.restore();
+      wa.fillStyle = '#ffffff'; wa.textAlign = 'center';
+      wa.shadowColor = 'rgba(0,0,0,0.45)'; wa.shadowBlur = 14; wa.shadowOffsetY = 3;   // soft shadow so white text stays readable on the light wall
+      wa.font = 'bold 80px Georgia, serif';
+      wa.fillText('Join our art community', 512, 1180);
+      var waTex = new THREE.CanvasTexture(waCanvas);
+      waTex.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+      var waIcon = new THREE.Mesh(
+        new THREE.PlaneGeometry(3.6, 4.5),
+        new THREE.MeshBasicMaterial({ map: waTex, transparent: true, toneMapped: false })
+      );
+      waIcon.position.set(-11.97, 3.5, 0);
+      waIcon.rotation.y = Math.PI / 2;   // face into the gallery
+      waIcon.userData = { id: 'door_whatsapp', title: 'Join our art community', link: WHATSAPP_LINK, hint: 'Join our art community' };
+      scene.add(waIcon);
+      interactables.push(waIcon);
+    }
+
+    var raycaster = new THREE.Raycaster();
+    var interactables = [];
+    buildEntranceDoor();
+    var currentAudio = null;
+    var currentTargetId = null;
+    // One shared audio element, unlocked by the first tap (phones block autoplay otherwise)
+    var sharedAudio = new Audio();
+    var SILENT_WAV = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQAAAAA=';
+    // Background music. Edit the titles and artists here.
+    var TRACKS = [
+      { src: './audio/music-1.mp3', title: 'Nirvana', artist: 'Mavrate' },
+      { src: './audio/music-2.mp3', title: 'Carol', artist: 'Osika' },
+      { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' },
+      { src: './audio/music-4.wav', title: 'NO.9', artist: 'Sett Piece' }
+    ];
+    var MUSIC = TRACKS.map(function(t) { return t.src; });
+    var musicOrder = [], musicPos = 0, musicOn = true, lastAnnounced = null;
+    // Random order every visit; no repeats until every track has played
+    function shuffleMusic(avoidFirst) {
+      musicOrder = MUSIC.slice();
+      for (var i = musicOrder.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var t = musicOrder[i]; musicOrder[i] = musicOrder[j]; musicOrder[j] = t;
+      }
+      if (avoidFirst && musicOrder.length > 1 && musicOrder[0] === avoidFirst) musicOrder.push(musicOrder.shift());
+      musicPos = 0;
+    }
+
+    // "Now playing" popup, shown for 10 seconds whenever a new song starts
+    var nowPlaying = document.getElementById('now-playing');
+    var nowPlayingTimer = null;
+    function announceTrack() {
+      var src = musicOrder[musicPos];
+      if (src === lastAnnounced) return;
+      lastAnnounced = src;
+      var info = TRACKS.filter(function(t) { return t.src === src; })[0];
+      if (!info) return;
+      document.getElementById('np-title').textContent = info.title;
+      document.getElementById('np-artist').textContent = info.artist;
+      nowPlaying.classList.add('visible');
+      clearTimeout(nowPlayingTimer);
+      nowPlayingTimer = setTimeout(function() { nowPlaying.classList.remove('visible'); }, 10000);
+    }
+
+    var bgMusic = new Audio();
+    bgMusic.volume = 0.35;
+    function playMusic() {
+      var pr = bgMusic.play();
+      if (pr && pr.then) pr.then(announceTrack).catch(function() {});
+    }
+    bgMusic.addEventListener('ended', function() {
+      musicPos++;
+      if (musicPos >= musicOrder.length) shuffleMusic(musicOrder[musicOrder.length - 1]);
+      bgMusic.src = musicOrder[musicPos];
+      if (musicOn) playMusic();
+    });
+    function startMusic() {
+      if (!bgMusic.getAttribute('src')) { shuffleMusic(); bgMusic.src = musicOrder[0]; }
+      if (musicOn) playMusic();
+    }
+    var musicBtn = document.getElementById('music-btn');
+    function toggleMusic() {
+      musicOn = !musicOn;
+      if (musicOn) startMusic(); else bgMusic.pause();
+      musicBtn.textContent = musicOn ? '♪ Music on' : '♪ Music off';
+      placeSkip();
+    }
+    musicBtn.addEventListener('click', function(e) { e.stopPropagation(); toggleMusic(); });
+
+    // Skip button sits just left of the music button
+    var skipBtn = document.getElementById('skip-btn');
+    function placeSkip() {
+      skipBtn.style.top = musicBtn.style.top || '25px';
+      skipBtn.style.right = ((isMobileMode ? 12 : 25) + musicBtn.offsetWidth + 8) + 'px';
+    }
+    function skipTrack() {
+      if (!bgMusic.getAttribute('src')) return;
+      musicPos++;
+      if (musicPos >= musicOrder.length) shuffleMusic(musicOrder[musicOrder.length - 1]);
+      bgMusic.src = musicOrder[musicPos];
+      if (!musicOn) { musicOn = true; musicBtn.textContent = '♪ Music on'; placeSkip(); }
+      playMusic();
+    }
+    skipBtn.addEventListener('click', function(e) { e.stopPropagation(); skipTrack(); });
+    window.addEventListener('keydown', function(e) { if (typingInField(e)) return; if (e.code === 'KeyN' && active) skipTrack(); });
+    function typingInField(e) { var t = e.target; return !!t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA'); }
+    window.addEventListener('keydown', function(e) { if (typingInField(e)) return; if (e.code === 'KeyM' && active) toggleMusic(); });
+
+    function unlockAudio() {
+      try {
+        sharedAudio.src = SILENT_WAV;
+        var pr = sharedAudio.play();
+        if (pr && pr.then) pr.then(function() { if (!currentAudio) sharedAudio.pause(); }).catch(function() {});
+      } catch (e) {}
+    }
+    var textureLoader = new THREE.TextureLoader();
+    var goldMat = new THREE.MeshStandardMaterial({ color: 0xb08d4a, roughness: 0.4, metalness: 0.65 });
+
+    function makePlaque(title, desc) {
+      var c = document.createElement('canvas'); c.width = 320; c.height = 200;
+      var x = c.getContext('2d');
+      x.fillStyle = '#ece8df'; x.fillRect(0, 0, 320, 200);
+      x.fillStyle = '#1c1b19'; x.font = 'bold 30px Georgia, serif'; x.fillText(title, 20, 58);
+      x.fillStyle = '#4a463f'; x.font = 'italic 22px Georgia, serif';
+      var words = desc.split(' '), line = '', y = 100;
+      for (var i = 0; i < words.length; i++) {
+        var test = line + words[i] + ' ';
+        if (x.measureText(test).width > 280 && line) { x.fillText(line, 20, y); line = words[i] + ' '; y += 28; }
+        else line = test;
+      }
+      x.fillText(line, 20, y);
+      var t = new THREE.CanvasTexture(c);
+      return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45, roughness: 0.9 });
+    }
+
+    // top and middle frames of a stack have no plaque (it would sit on the frame below)
+    var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1 };
+    // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
+    // hug the painting's true proportions (no letterboxing, no stretching).
+    function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
+      var group = new THREE.Group();
+
+      var canvasMat = new THREE.MeshStandardMaterial({ color: 0x2b2d30, roughness: 0.8 });
+      var canvasMesh = new THREE.Mesh(new THREE.PlaneGeometry(w, h), canvasMat);
+      group.add(canvasMesh);
+
+      var ft = 0.1;
+      var deco = new THREE.Group();   // gold border + plaque, rebuilt when the frame is resized
+      group.add(deco);
+      function buildDeco(fw, fh) {
+        while (deco.children.length) {
+          var old = deco.children[0];
+          deco.remove(old);
+          if (old.geometry) old.geometry.dispose();
+        }
+        [[fw + ft * 2, ft, 0, fh / 2 + ft / 2], [fw + ft * 2, ft, 0, -fh / 2 - ft / 2]].forEach(function(b) {
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(b[0], b[1], 0.09), goldMat); bar.position.set(b[2], b[3], 0.035); deco.add(bar);
+        });
+        [-1, 1].forEach(function(sd) {
+          var bar = new THREE.Mesh(new THREE.BoxGeometry(ft, fh, 0.09), goldMat); bar.position.set(sd * (fw / 2 + ft / 2), 0, 0.035); deco.add(bar);
+        });
+        if (!NO_PLAQUE[id]) {
+          var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), makePlaque(pieceTitle, description));
+          plaque.position.set(0, -fh / 2 - ft - 0.24, 0.01); deco.add(plaque);
+        }
+      }
+      buildDeco(w, h);
+
+      if (imageSrc) {
+        textureLoader.load(imageSrc, function(tex) {
+          tex.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+          var ar = tex.image.width / tex.image.height;
+          var pw = w, ph = h;
+          if (ar > w / h) ph = w / ar; else pw = h * ar;
+          canvasMesh.geometry.dispose();
+          canvasMesh.geometry = new THREE.PlaneGeometry(pw, ph);
+          buildDeco(pw, ph);
+          // Unlit material so the artwork shows its true colours
+          var art = new THREE.Mesh(new THREE.PlaneGeometry(pw, ph), new THREE.MeshBasicMaterial({ map: tex, toneMapped: false }));
+          art.position.z = 0.005;
+          group.add(art);
+        });
+      }
+
+      group.position.set(x, y, z);
+      group.rotation.y = rotY;
+
+      canvasMesh.userData = {
+        id: id,
+        artist: activeArtist,
+        title: pieceTitle,
+        desc: description,
+        imgSrc: imageSrc || '',
+        audioSrc: audioSrc
+      };
+      scene.add(group);
+      interactables.push(canvasMesh);
+
+      addIndividualPaintingSpotlight(x, y, z, rotY, h);
+    }
+
+    // --- EAST WALL: EVENLY SPACED GALLERY LAYOUT (X = 11.95, RotY = -Math.PI / 2) ---
+    // Centre landscape piece: left empty for now
+    activeArtist = ARTIST_NAME;
+    createArtwork('painting_1', 11.95, 3.1, 0.0, -Math.PI / 2, 6.4, 4.2, 'UNTITLED 3', '', null, '');
+
+    // Aka (left of the landscape piece) and Monty (right): 2 in the top row, 1 beside it
+    activeArtist = 'Aka';
+    createArtwork('east_tl', 11.95, 6.65, -5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 7', '', './images/aka-01.jpg', '');
+    createArtwork('east_ml', 11.95, 6.65, -1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 8', '', './images/aka-02.jpg', '');
+    createArtwork('east_bl', 11.95, 3.1, -5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 9', '', './images/aka-03.jpg', '');
+    activeArtist = 'Monty';
+    createArtwork('east_tr', 11.95, 6.65, 1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 10', '', './images/monty-01.PNG', '');
+    createArtwork('east_mr', 11.95, 6.65, 5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 11', '', './images/monty-02.PNG', '');
+    createArtwork('east_br', 11.95, 3.1, 5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
+
+    // --- NORTH WALL: one straight row, Ash then Nuel ---
+    activeArtist = 'Ash';
+    createArtwork('north_1', -9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 1', '', './images/ash-01.jpg', '');
+    createArtwork('north_2', -5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 2', '', './images/ash-02.jpg', '');
+    createArtwork('north_3', -2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 4', '', './images/ash-03.jpg', '');
+    activeArtist = 'Nuel';
+    createArtwork('north_4', 2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 14', '', './images/nuel-01.jpeg', '');
+    createArtwork('north_5', 5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 15', '', './images/nuel-02.jpeg', '');
+    createArtwork('north_6', 9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 16', '', './images/nuel-03.jpeg', '');
+
+    // --- SOUTH WALL: one straight row, Wope then Saint Iman (as seen from inside) ---
+    activeArtist = 'Saint Iman';
+    createArtwork('south_2', -2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 13', '', './images/saint-iman-01.jpg', '');
+    createArtwork('south_1', -5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 5', '', './images/saint-iman-02.jpg', '');
+    createArtwork('south_3', -9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 6', '', './images/saint-iman-03.jpg', '');
+    activeArtist = 'Wope';
+    createArtwork('south_4', 9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 17', '', './images/wope-01.jpeg', '');
+    createArtwork('south_5', 5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 18', '', './images/wope-02.jpeg', '');
+    createArtwork('south_6', 2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 19', '', './images/wope-03.jpeg', '');
+
+    // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
+    var eulerY = -Math.PI / 2;
+    var eulerX = 0;
+    var moveInput = { forward: 0, right: 0 };
+    var keys = {};
+
+    window.addEventListener('keydown', function(e) {
+      if (typingInField(e)) return;
+      if (e.code === 'KeyI' && currentLookAtTarget && active) {
+        toggleInspectMode();
+      }
+      keys[e.code] = true;
+    });
+    window.addEventListener('keyup', function(e) { if (typingInField(e)) return; keys[e.code] = false; });
+
+    window.addEventListener('mousemove', function(e) {
+      if (!active || isMobileMode || isInspecting) return;
+      if (document.pointerLockElement === document.body) {
+        eulerY -= e.movementX * 0.002;
+        eulerX -= e.movementY * 0.002;
+        eulerX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, eulerX));
+      }
+    });
+
+    function toggleInspectMode() {
+      if (!currentLookAtTarget) return;
+      if (currentLookAtTarget.link) {   // door WhatsApp icon: go straight to the group
+        var w = window.open(currentLookAtTarget.link, '_blank');
+        if (w) { try { w.opener = null; } catch (e) {} }
+        else { window.location.href = currentLookAtTarget.link; }   // pop-up blocked
+        return;
+      }
+      isInspecting = !isInspecting;
+      if (isInspecting) {
+        if (!isMobileMode) document.exitPointerLock();
+        inspectTitle.textContent = currentLookAtTarget.title;
+        showArtist(currentLookAtTarget.artist);
+        showInfo(currentLookAtTarget);
+        document.getElementById('inspect-modal').scrollTop = 0;
+        inspectImg.src = currentLookAtTarget.imgSrc || '';
+        document.querySelector('.audio-player-bar').style.display = currentLookAtTarget.audioSrc ? '' : 'none';
+        inspectModal.classList.add('visible');
+        navInstructions.classList.add('hidden');
+      } else {
+        inspectModal.classList.remove('visible');
+        if (!isMobileMode) {
+          navInstructions.classList.remove('hidden');
+          document.body.requestPointerLock();
+        }
+      }
+    }
+
+    inspectActionBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (currentLookAtTarget) toggleInspectMode();
+    });
+
+    modalCloseBtn.addEventListener('click', function() {
+      if (isInspecting) toggleInspectMode();
+    });
+
+    modalAudioBtn.addEventListener('click', function() {
+      if (currentLookAtTarget && currentLookAtTarget.audioSrc) {
+        if (sharedAudio.paused) {
+          sharedAudio.play().catch(function(){});
+          modalAudioBtn.textContent = '❚❚';
+        } else {
+          sharedAudio.pause();
+          modalAudioBtn.textContent = '▶';
+        }
+      }
+    });
+
+    function inJoystick(t) {
+      var r = joystickZone.getBoundingClientRect(), pad = 14;
+      return t.clientX >= r.left - pad && t.clientX <= r.right + pad && t.clientY >= r.top - pad && t.clientY <= r.bottom + pad;
+    }
+    var touchMoveId = null, touchLookId = null;
+    var lookStartX = 0, lookStartY = 0;
+
+    window.addEventListener('touchstart', function(e) {
+      if (!active || !isMobileMode || isInspecting) return;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.target && t.target.closest && t.target.closest('#prompt-hint, #music-btn, #skip-btn')) continue;
+        if (touchMoveId === null && inJoystick(t)) {
+          touchMoveId = t.identifier;
+          handleJoystick(t);
+        } else if (touchLookId === null) {
+          touchLookId = t.identifier;
+          lookStartX = t.clientX; lookStartY = t.clientY;
+        }
+      }
+    });
+
+    window.addEventListener('touchmove', function(e) {
+      if (!active || !isMobileMode || isInspecting) return;
+      for (var i = 0; i < e.changedTouches.length; i++) {
+        var t = e.changedTouches[i];
+        if (t.identifier === touchMoveId) {
+          handleJoystick(t);
+        } else if (t.identifier === touchLookId) {
+          var dx = t.clientX - lookStartX;
+          var dy = t.clientY - lookStartY;
+          eulerY -= dx * 0.004;
+          eulerX -= dy * 0.004;
+          eulerX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, eulerX));
+          lookStartX = t.clientX; lookStartY = t.clientY;
+        }
+      }
+    });
+
+    var resetTouch = function(t) {
+      if (t.identifier === touchMoveId) {
+        touchMoveId = null; moveInput.forward = 0; moveInput.right = 0;
+        joystickKnob.style.transform = 'translate(0px, 0px)';
+      } else if (t.identifier === touchLookId) {
+        touchLookId = null;
+      }
+    };
+    window.addEventListener('touchend', function(e) { for (var i = 0; i < e.changedTouches.length; i++) resetTouch(e.changedTouches[i]); });
+    window.addEventListener('touchcancel', function(e) { for (var i = 0; i < e.changedTouches.length; i++) resetTouch(e.changedTouches[i]); });
+
+    function handleJoystick(touch) {
+      var rect = joystickZone.getBoundingClientRect();
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var dx = touch.clientX - cx, dy = touch.clientY - cy;
+      var dist = Math.hypot(dx, dy), maxRadius = 38;
+      if (dist > maxRadius) { dx = (dx / dist) * maxRadius; dy = (dy / dist) * maxRadius; }
+      joystickKnob.style.transform = 'translate(' + dx + 'px, ' + dy + 'px)';
+      moveInput.right = dx / maxRadius;
+      moveInput.forward = -dy / maxRadius;
+    }
+
+    // ---- visitor logic start ----
+    var visitors = [];
+    var VIEW_SPOTS = [
+      { x: 7.2, z: 0, fx: 11.95, fz: 0 },
+      { x: 9.2, z: -3.4, fx: 11.95, fz: -3.4 },
+      { x: 9.2, z: 3.4, fx: 11.95, fz: 3.4 },
+      { x: 0, z: -5.2, fx: 0, fz: -7.95 },
+      { x: -7, z: -5.2, fx: -7, fz: -7.95 },
+      { x: 7, z: -5.2, fx: 7, fz: -7.95 },
+      { x: -7, z: 4.8, fx: -7, fz: 7.95 },
+      { x: -2.5, z: 4.6, fx: 0, fz: 7.95 },
+      { x: 6.5, z: 4.8, fx: 6.5, fz: 7.95 }
+    ];
+    var COLUMNS = [[-6, -3.5], [-6, 3.5], [0, -3.5], [0, 3.5], [6, -3.5], [6, 3.5]];
+    var BENCHES = [[7.9, -1.75, 8.9, 1.75], [-1.75, 5.15, 1.75, 6.05]];
+
+    function resolveObstacles(p) {
+      COLUMNS.forEach(function(c) {
+        var dx = p.x - c[0], dz = p.z - c[1], d = Math.hypot(dx, dz), min = 1.0;
+        if (d < min) {
+          if (d < 0.001) { dx = 1; dz = 0; d = 1; }
+          p.x = c[0] + dx / d * min; p.z = c[1] + dz / d * min;
+        }
+      });
+      BENCHES.forEach(function(r) {
+        var m = 0.35;
+        if (p.x > r[0] - m && p.x < r[2] + m && p.z > r[1] - m && p.z < r[3] + m) {
+          var dl = p.x - (r[0] - m), dr = (r[2] + m) - p.x, dt = p.z - (r[1] - m), db = (r[3] + m) - p.z;
+          var mn = Math.min(dl, dr, dt, db);
+          if (mn === dl) p.x = r[0] - m; else if (mn === dr) p.x = r[2] + m;
+          else if (mn === dt) p.z = r[1] - m; else p.z = r[3] + m;
+        }
+      });
+      p.x = Math.max(-11, Math.min(11, p.x));
+      p.z = Math.max(-7, Math.min(7, p.z));
+    }
+
+    // Benches: each seat has an approach point (people stand with their back to the bench, then sit back onto it)
+    var SEATS = [];
+    [-1.0, 0, 1.0].forEach(function(z) { SEATS.push({ x: 8.4, z: z, ax: 9.5, az: z, yaw: Math.PI / 2, face: { x: 11.95, z: z }, occ: null }); });
+    [-1.0, 0, 1.0].forEach(function(x) { SEATS.push({ x: x, z: 5.6, ax: x, az: 4.7, yaw: Math.PI, face: { x: x, z: -7.95 }, occ: null }); });
+    var playerPos = { x: -10, z: 0 };   // updated every frame with the real viewer's position
+
+    function angDiff(a, b) { var d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); }
+    function clampN(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
+    function smooth(x) { return x * x * (3 - 2 * x); }
+    function isSeated(v) { return v.state === 'sit' || v.state === 'sitdown' || v.state === 'standup'; }
+
+    // Predetermined routes: every point sits in a clear aisle (clear of the columns, benches and walls),
+    // so visitors walk point to point and never cut through anything.
+    var NODES = [], NODE_KEY = {};
+    function wp(x, z) {
+      var k = x + ',' + z;
+      if (!(k in NODE_KEY)) { NODE_KEY[k] = NODES.length; NODES.push({ x: x, z: z, nb: [] }); }
+      return NODE_KEY[k];
+    }
+    function route(pts) {
+      var prev = -1;
+      pts.forEach(function(q) {
+        var id = wp(q[0], q[1]);
+        if (prev >= 0 && NODES[prev].nb.indexOf(id) < 0) { NODES[prev].nb.push(id); NODES[id].nb.push(prev); }
+        prev = id;
+      });
+    }
+    route([[-10, -5.5], [-7, -5.5], [-3, -5.5], [0, -5.5], [3, -5.5], [7, -5.5], [10, -5.5]]);   // north aisle
+    route([[-10, 0], [-6, 0], [-3, 0], [0, 0], [3, 0], [6, 0], [7, 0]]);                         // middle aisle
+    route([[-10, 5], [-6, 5], [-3, 5]]);                                                         // south aisle, left of the bench
+    route([[3, 5], [6, 5], [10, 5]]);                                                            // south aisle, right of the bench
+    route([[-10, -5.5], [-10, 0], [-10, 5]]);                                                    // west side
+    route([[-3, -5.5], [-3, 0], [-3, 5]]);                                                       // between the columns
+    route([[3, -5.5], [3, 0], [3, 5]]);
+    route([[10, -5.5], [10, -3.4], [10, 0], [10, 3.4], [10, 5]]);                                // east side
+    var HUB_E = wp(10, 0), HUB_S1 = wp(-3, 5), HUB_S2 = wp(3, 5);   // where people can turn off to a bench
+
+    function nodeFace(n) {
+      if (n.x === 7 && n.z === 0) return { x: 11.95, z: 0 };
+      if (n.z <= -5) return { x: n.x, z: -7.95 };
+      if (n.z >= 5) return { x: n.x, z: 7.95 };
+      if (n.x <= -10) return { x: -11.95, z: n.z };
+      if (n.x >= 10) return { x: 11.95, z: n.z };
+      return null;
+    }
+    function nearestNode(x, z) {
+      var best = 0, bd = 1e9;
+      NODES.forEach(function(n, i) { var d = Math.hypot(n.x - x, n.z - z); if (d < bd) { bd = d; best = i; } });
+      return best;
+    }
+    function nodeTaken(v, idx) {
+      var n = NODES[idx];
+      for (var i = 0; i < visitors.length; i++) {
+        var o = visitors[i];
+        if (o === v) continue;
+        if (!o.remote && o.target && o.target.node === idx) return true;
+        if (Math.hypot(o.g.position.x - n.x, o.g.position.z - n.z) < 1.1) return true;
+      }
+      return false;
+    }
+
+    function pickTarget(v) {
+      var leavingSeat = !!v.seat;
+      if (v.seat && v.seat.occ === v) v.seat.occ = null;
+      v.seat = null;
+      if (v.node === undefined) v.node = nearestNode(v.g.position.x, v.g.position.z);
+      else if (leavingSeat && v.hub !== undefined) v.node = v.hub;
+      var here = v.node;
+      if (Math.random() < 0.3 && (here === HUB_E || here === HUB_S1 || here === HUB_S2)) {
+        var free = SEATS.filter(function(s) { return !s.occ && (here === HUB_E ? s.ax > 9 : s.ax < 9); });
+        if (free.length) {
+          var seat = free[Math.floor(Math.random() * free.length)];
+          seat.occ = v; v.seat = seat; v.hub = here;
+          v.target = { x: seat.ax, z: seat.az, face: null, seat: seat, node: -1 };
+          v.state = 'walk'; v.travel = 0;
+          return;
+        }
+      }
+      var opts = NODES[here].nb.filter(function(i) { return i !== v.prevNode && !nodeTaken(v, i); });
+      if (!opts.length) opts = NODES[here].nb.filter(function(i) { return !nodeTaken(v, i); });
+      if (!opts.length) {   // aisle ahead is busy: wait a moment
+        v.state = 'stand'; v.wait = 1 + Math.random(); v.face = null; v.idleTurn = null;
+        v.target = { x: NODES[here].x, z: NODES[here].z, face: null, node: here };
+        return;
+      }
+      var nxt = opts[Math.floor(Math.random() * opts.length)];
+      v.prevNode = here; v.node = nxt;
+      v.target = { x: NODES[nxt].x, z: NODES[nxt].z, face: nodeFace(NODES[nxt]), node: nxt };
+      v.state = 'walk'; v.travel = 0;
+    }
+
+    // One visitor: walk with acceleration and smooth turning, stop to look at art, sit on benches,
+    // glance around and notice the viewer. Joint angles follow a real gait cycle.
+    function updateVisitor(v, dt) {
+      var p = v.g.position, j = v.j;
+      v.t += dt;
+      var desiredHead = 0;
+
+      if (v.remote) {
+        var rx = v.net.x - p.x, rz = v.net.z - p.z, rd = Math.hypot(rx, rz);
+        if (rd > 5) { p.x = v.net.x; p.z = v.net.z; rx = rz = rd = 0; }
+        var rk = 1 - Math.exp(-9 * dt);
+        p.x += rx * rk; p.z += rz * rk;
+        v.yaw += angDiff(v.yaw, v.net.yaw) * rk;
+        v.speed += (Math.min(2.2, rd * 9) - v.speed) * Math.min(1, dt * 8);
+        if (v.speed < 0.12) v.speed = 0;
+        v.phase += v.speed * dt / 1.4 * Math.PI * 2;
+        v.face = null; v.pose = 'relaxed';
+        v.sitP += ((v.net.sit ? 1 : 0) - v.sitP) * Math.min(1, dt * 3);
+        if (v.sitP < 0.01) v.sitP = 0;
+      } else if (v.state === 'walk') {
+        var dx = v.target.x - p.x, dz = v.target.z - p.z, d = Math.hypot(dx, dz);
+        v.travel += dt;
+        var diff = angDiff(v.yaw, Math.atan2(dx, dz));
+        v.yaw += clampN(diff, -3.2 * dt, 3.2 * dt);
+        var desired = Math.min(v.vmax, 0.35 + d * 0.9) * (1 - 0.75 * Math.min(1, Math.abs(diff) / 1.3));
+        v.speed += clampN(desired - v.speed, -2.6 * dt, 1.5 * dt);
+        if (d < 0.2 || v.travel > 14) {
+          if (v.target.seat && d < 0.4) {
+            v.state = 'sitdown'; v.sitP = 0;
+          } else {
+            if (v.seat && v.seat.occ === v) v.seat.occ = null;
+            v.seat = null;
+            v.state = 'stand';
+            v.wait = v.target.face ? 4 + Math.random() * 6 : 0.8 + Math.random() * 2;
+            v.face = v.target.face;
+            v.pose = (v.face && Math.random() < 0.4) ? 'chin' : 'relaxed';
+            v.idleTurn = v.face ? null : v.yaw + (Math.random() - 0.5) * 1.6;
+          }
+        }
+        if (v.target.face && d < 8) {
+          desiredHead = clampN(angDiff(v.yaw, Math.atan2(v.target.face.x - p.x, v.target.face.z - p.z)), -1.0, 1.0);
+        } else {
+          desiredHead = v.glance;
+        }
+      } else if (isSeated(v)) {
+        var s = v.seat;
+        v.speed = 0;
+        if (v.state === 'sitdown') {
+          var yd = angDiff(v.yaw, s.yaw);
+          v.yaw += clampN(yd, -3 * dt, 3 * dt);
+          if (Math.abs(yd) < 0.1) v.sitP = Math.min(1, v.sitP + dt / 1.3);
+          if (v.sitP >= 1) { v.state = 'sit'; v.wait = 8 + Math.random() * 18; v.face = s.face; }
+        } else if (v.state === 'sit') {
+          v.wait -= dt;
+          if (v.wait <= 0) v.state = 'standup';
+        } else {
+          v.sitP = Math.max(0, v.sitP - dt / 1.3);
+        }
+        var e = smooth(v.sitP);
+        p.x = s.ax + (s.x - s.ax) * e;
+        p.z = s.az + (s.z - s.az) * e;
+        desiredHead = clampN(v.glance * 0.6, -0.6, 0.6);
+        if (v.state === 'standup' && v.sitP <= 0) pickTarget(v);   // also frees the seat
+      } else {
+        v.wait -= dt;
+        v.speed = Math.max(0, v.speed - 3 * dt);
+        if (v.face) {
+          var fd = angDiff(v.yaw, Math.atan2(v.face.x - p.x, v.face.z - p.z));
+          if (v.speed < 0.4) v.yaw += clampN(fd, -2.2 * dt, 2.2 * dt);
+          desiredHead = clampN(v.glance * 0.35, -0.3, 0.3);
+        } else {
+          if (v.speed < 0.4 && v.idleTurn !== null) v.yaw += clampN(angDiff(v.yaw, v.idleTurn), -1.2 * dt, 1.2 * dt);
+          desiredHead = v.glance;
+        }
+        if (v.wait <= 0) pickTarget(v);
+      }
+
+      // notice the real viewer: look at them when they come close
+      if (v.state !== 'sitdown' && v.state !== 'standup') {
+        var qx = playerPos.x - p.x, qz = playerPos.z - p.z;
+        if (Math.hypot(qx, qz) < 3.5) {
+          var pa = angDiff(v.yaw, Math.atan2(qx, qz));
+          if (Math.abs(pa) < 1.8) desiredHead = clampN(pa, -1.1, 1.1);
+        }
+      }
+
+      // occasional glance to the side
+      v.glanceT -= dt;
+      if (v.glanceT <= 0) {
+        if (v.glance !== 0) { v.glance = 0; v.glanceT = 2 + Math.random() * 4; }
+        else { v.glance = (Math.random() < 0.5 ? -1 : 1) * (0.4 + Math.random() * 0.5); v.glanceT = 0.8 + Math.random() * 1.2; }
+      }
+
+      // move along the direction the body is facing
+      if (v.speed > 0.001 && !v.remote) {
+        p.x += Math.sin(v.yaw) * v.speed * dt;
+        p.z += Math.cos(v.yaw) * v.speed * dt;
+        v.phase += v.speed * dt / 1.4 * Math.PI * 2;   // one full leg cycle = 1.4 m
+        resolveObstacles(p);
+      }
+      v.g.rotation.y = v.yaw;
+
+      // joint targets (rotation.x: positive swings a limb backward, negative forward)
+      var a = clampN(v.speed / 1.3, 0, 1), ph = v.phase, sn = Math.sin(ph), cs = Math.cos(ph);
+      var moving = v.speed > 0.15;
+      var T = {};
+      if (moving) {
+        T.tl = sn * 0.6 * a;                                   T.tr = -sn * 0.6 * a;
+        T.sl = Math.max(0, -Math.cos(ph - 0.3)) * 0.95 * a;    T.sr = Math.max(0, Math.cos(ph - 0.3)) * 0.95 * a;
+        T.al = -sn * 0.55 * a;                                 T.ar = sn * 0.55 * a;
+        T.fl = -(0.15 + 0.3 * a);                              T.fr = -(0.15 + 0.3 * a);
+        T.torsoY = -sn * 0.14 * a;
+        T.torsoZ = sn * 0.04 * a;
+        T.torsoX = 0.05 * a;                                   // slight forward lean while walking
+        T.bob = 0.03 * cs * cs * a;
+        T.headX = -0.04;
+      } else {
+        var shift = Math.sin(v.t * 0.4) * 0.04;
+        T.tl = shift; T.tr = -shift; T.sl = 0.03; T.sr = 0.03;
+        if (v.pose === 'chin') { T.ar = -0.95; T.fr = -2.0; T.al = -0.45; T.fl = -1.45; }
+        else { T.al = 0.05; T.ar = 0.05; T.fl = -0.12; T.fr = -0.12; }
+        T.torsoY = Math.sin(v.t * 0.3) * 0.03;
+        T.torsoZ = shift * 0.5;
+        T.torsoX = 0;
+        T.bob = 0;
+        T.headX = v.face ? -0.1 : 0;
+      }
+      if (v.sitP > 0) {
+        // blend into the seated pose: thighs forward, shins down, hands resting on the lap
+        var e2 = smooth(v.sitP), r = 1 - e2;
+        T.tl = T.tl * r - 1.35 * e2;   T.tr = T.tr * r - 1.35 * e2;
+        T.sl = T.sl * r + 1.4 * e2;    T.sr = T.sr * r + 1.4 * e2;
+        T.al = T.al * r - 0.5 * e2;    T.ar = T.ar * r - 0.5 * e2;
+        T.fl = T.fl * r - 1.1 * e2;    T.fr = T.fr * r - 1.1 * e2;
+        T.bob = -0.35 * e2;
+        T.torsoX = 0.3 * Math.sin(v.sitP * Math.PI) + 0.05 * e2;   // lean forward while sitting down / standing up
+      }
+      var k = 1 - Math.exp(-(moving ? 22 : (v.sitP > 0 ? 12 : 6)) * dt);
+      for (var key in T) j[key] += (T[key] - j[key]) * k;
+      j.headY += (desiredHead - j.headY) * (1 - Math.exp(-7 * dt));
+      j.breath = Math.sin(v.t * 1.7) * 0.012;
+      if (v.apply) v.apply(v);
+    }
+
+    function updateVisitors(dt) {
+      dt = Math.min(dt, 0.05);
+      visitors.forEach(function(v) { updateVisitor(v, dt); });
+      // keep people from walking through each other (seated people stay put)
+      for (var i = 0; i < visitors.length; i++) {
+        for (var m = i + 1; m < visitors.length; m++) {
+          var A = visitors[i].g.position, B = visitors[m].g.position;
+          var dx = B.x - A.x, dz = B.z - A.z, d = Math.hypot(dx, dz);
+          if (d < 0.85 && d > 0.001) {
+            var aS = isSeated(visitors[i]) || visitors[i].remote, bS = isSeated(visitors[m]) || visitors[m].remote;   // seated people and real visitors don't get pushed
+            if (aS && bS) continue;
+            var push = 0.85 - d, nx = dx / d, nz = dz / d;
+            var fa = bS ? 1 : (aS ? 0 : 0.5), fb = aS ? 1 : (bS ? 0 : 0.5);
+            if (fa) { A.x -= nx * push * fa; A.z -= nz * push * fa; resolveObstacles(A); }
+            if (fb) { B.x += nx * push * fb; B.z += nz * push * fb; resolveObstacles(B); }
+          }
+        }
+      }
+    }
+    // ---- visitor logic end ----
+
+    function makeNameTag(name) {
+      var c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      var x = c.getContext('2d');
+      x.fillStyle = 'rgba(18,18,22,0.85)'; x.fillRect(0, 0, 256, 64);
+      x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = 2; x.strokeRect(1, 1, 254, 62);
+      x.fillStyle = '#f5f4ef'; x.font = '28px sans-serif';
+      x.textAlign = 'center'; x.textBaseline = 'middle';
+      x.fillText(name, 128, 34);
+      var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(1.1, 0.275, 1);
+      sp.position.set(0, 2.05, 0);
+      return sp;
+    }
+
+    var G = {
+      pelvis: new THREE.SphereGeometry(0.17, 12, 8),
+      torso: new THREE.CylinderGeometry(0.17, 0.14, 0.5, 14),
+      shoulders: new THREE.SphereGeometry(0.2, 12, 8),
+      neck: new THREE.CylinderGeometry(0.045, 0.05, 0.1, 8),
+      head: new THREE.SphereGeometry(0.115, 14, 12),
+      visor: new THREE.BoxGeometry(0.14, 0.04, 0.06),
+      upperArm: new THREE.CylinderGeometry(0.045, 0.04, 0.3, 8),
+      foreArm: new THREE.CylinderGeometry(0.04, 0.032, 0.28, 8),
+      hand: new THREE.SphereGeometry(0.04, 8, 6),
+      thigh: new THREE.CylinderGeometry(0.075, 0.06, 0.46, 10),
+      shin: new THREE.CylinderGeometry(0.058, 0.045, 0.45, 10),
+      foot: new THREE.BoxGeometry(0.09, 0.06, 0.24),
+      shadow: new THREE.PlaneGeometry(1.0, 1.0)
+    };
+    var skinMat = new THREE.MeshLambertMaterial({ color: 0xe8e4d8 });
+    var visorMat = new THREE.MeshLambertMaterial({ color: 0x2a2a30 });
+    var shoeMat = new THREE.MeshLambertMaterial({ color: 0x222226 });
+    var TROUSERS = [0x2b2f3a, 0x3a4a63, 0x5a4a3a, 0x8a7f6a, 0x2f3b2f, 0x4a3b52];
+    var mannequinCount = 0;
+
+    // soft round shadow so people look grounded on the floor
+    var shadowMat = (function() {
+      var c = document.createElement('canvas'); c.width = c.height = 64;
+      var x = c.getContext('2d');
+      var gr = x.createRadialGradient(32, 32, 2, 32, 32, 32);
+      gr.addColorStop(0, 'rgba(0,0,0,0.45)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      x.fillStyle = gr; x.fillRect(0, 0, 64, 64);
+      return new THREE.MeshBasicMaterial({ map: new THREE.CanvasTexture(c), transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2 });
+    })();
+
+    function part(geo, mat, x, y, z, sx, sy, sz) {
+      var m = new THREE.Mesh(geo, mat);
+      m.position.set(x, y, z);
+      if (sx) m.scale.set(sx, sy, sz);
+      return m;
+    }
+
+    function makeMannequin(name, color, x, z, remote) {
+      var g = new THREE.Group();
+      var root = new THREE.Group();
+      g.add(root);
+      var topMat = new THREE.MeshLambertMaterial({ color: color });
+      var botMat = new THREE.MeshLambertMaterial({ color: TROUSERS[mannequinCount++ % TROUSERS.length] });
+      // each person has a slightly different height and build
+      var hs = 0.93 + Math.random() * 0.14, ws = 0.92 + Math.random() * 0.18;
+      root.scale.set(ws, hs, ws);
+
+      var sh = new THREE.Mesh(G.shadow, shadowMat);
+      sh.rotation.x = -Math.PI / 2; sh.position.y = 0.012; sh.scale.set(0.9, 0.9, 1);
+      g.add(sh);
+
+      root.add(part(G.pelvis, botMat, 0, 0.95, 0, 1, 0.55, 0.75));
+
+      var torso = new THREE.Group();
+      torso.position.set(0, 0.96, 0);
+      root.add(torso);
+      torso.add(part(G.torso, topMat, 0, 0.25, 0, 1, 1, 0.7));
+      torso.add(part(G.shoulders, topMat, 0, 0.5, 0, 1.15, 0.4, 0.7));
+      torso.add(part(G.neck, skinMat, 0, 0.58, 0));
+
+      var head = new THREE.Group();
+      head.position.set(0, 0.62, 0);
+      torso.add(head);
+      head.add(part(G.head, skinMat, 0, 0.11, 0));
+      head.add(part(G.visor, visorMat, 0, 0.12, 0.095));
+
+      function makeArm(side) {
+        var arm = new THREE.Group();
+        arm.position.set(side * 0.235, 0.5, 0);
+        arm.rotation.z = side * 0.07;
+        arm.add(part(G.upperArm, topMat, 0, -0.15, 0));
+        var fore = new THREE.Group();
+        fore.position.set(0, -0.3, 0);
+        fore.add(part(G.foreArm, skinMat, 0, -0.14, 0));
+        fore.add(part(G.hand, skinMat, 0, -0.3, 0));
+        arm.add(fore);
+        torso.add(arm);
+        return { arm: arm, fore: fore };
+      }
+      function makeLeg(side) {
+        var thigh = new THREE.Group();
+        thigh.position.set(side * 0.1, 0.93, 0);
+        thigh.add(part(G.thigh, botMat, 0, -0.23, 0));
+        var shin = new THREE.Group();
+        shin.position.set(0, -0.46, 0);
+        shin.add(part(G.shin, botMat, 0, -0.225, 0));
+        shin.add(part(G.foot, shoeMat, 0, -0.44, 0.05));
+        thigh.add(shin);
+        root.add(thigh);
+        return { thigh: thigh, shin: shin };
+      }
+      // +x is the avatar's left
+      var rig = { root: root, torso: torso, head: head,
+        armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1) };
+
+      var tag = makeNameTag(name);
+      tag.position.set(0, 2.05 * hs, 0);
+      g.add(tag);
+
+      g.position.set(x, 0, z);
+      var yaw = Math.random() * Math.PI * 2;
+      g.rotation.y = yaw;
+      scene.add(g);
+
+      var v = {
+        g: g, rig: rig, tag: tag, yaw: yaw, speed: 0, phase: Math.random() * 6, t: Math.random() * 20,
+        state: 'stand', wait: 0.3 + Math.random() * 1.5, face: null, target: null, travel: 0, seat: null, sitP: 0,
+        vmax: 1.15 + Math.random() * 0.35, glance: 0, glanceT: 1 + Math.random() * 3,
+        pose: 'relaxed', idleTurn: null,
+        j: { tl: 0, tr: 0, sl: 0, sr: 0, al: 0, ar: 0, fl: 0, fr: 0, torsoX: 0, torsoY: 0, torsoZ: 0, bob: 0, headX: 0, headY: 0, breath: 0 }
+      };
+      v.apply = function(v) {
+        var j = v.j, r = v.rig;
+        r.root.position.y = j.bob;
+        r.legL.thigh.rotation.x = j.tl; r.legR.thigh.rotation.x = j.tr;
+        r.legL.shin.rotation.x = j.sl;  r.legR.shin.rotation.x = j.sr;
+        r.armL.arm.rotation.x = j.al;   r.armR.arm.rotation.x = j.ar;
+        r.armL.fore.rotation.x = j.fl;  r.armR.fore.rotation.x = j.fr;
+        r.torso.rotation.x = j.torsoX;  r.torso.rotation.y = j.torsoY;  r.torso.rotation.z = j.torsoZ;
+        r.torso.scale.y = 1 + j.breath;
+        r.head.rotation.y = j.headY;    r.head.rotation.x = j.headX;
+      };
+      visitors.push(v);
+      if (remote) { v.remote = true; v.net = { x: x, z: z, yaw: 0 }; return v; }
+      pickTarget(v);
+      v.state = 'stand';   // pause briefly before the first walk
+    }
+
+    // name tags fade out with distance so far-away people don't clutter the view
+    function fadeTags() {
+      visitors.forEach(function(v) {
+        if (!v.remote) { v.tag.visible = false; return; }   // simulated visitors have no name tag
+        var d = Math.hypot(v.g.position.x - camera.position.x, v.g.position.z - camera.position.z);
+        var op = clampN((16 - d) / 5, 0, 1);
+        v.tag.material.opacity = op;
+        v.tag.visible = op > 0.02;
+      });
+    }
+
+    if (DEMO_VISITORS) {
+      var NPC_NAMES = ['Ada', 'Chidi', 'Zainab', 'Tunde', 'Ngozi', 'Emeka', 'Amina', 'Kelechi', 'Funmi', 'Ibrahim', 'Chiamaka', 'Segun', 'Halima', 'Obinna'];
+      var NPC_COLORS = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
+      var spawnIds = NODES.map(function(n, i) { return i; }).filter(function(i) { return Math.hypot(NODES[i].x + 10, NODES[i].z) > 2.5; });
+      spawnIds.sort(function() { return Math.random() - 0.5; });
+      for (var q = 0; q < Math.min(IS_MOBILE ? 8 : 14, spawnIds.length); q++) {
+        makeMannequin(NPC_NAMES[q], NPC_COLORS[q % NPC_COLORS.length], NODES[spawnIds[q]].x, NODES[spawnIds[q]].z);
+      }
+    }
+
+    // ---- the viewer can sit on the benches too ----
+    var PLAYER_SEAT = { player: true };
+    var mySeat = null, mySitT = 0, nearSeatNow = null;
+    var sitBtn = document.getElementById('sit-action-btn');
+    function sitDown(st) { if (mySeat || st.occ) return; mySeat = st; mySitT = 0; st.occ = PLAYER_SEAT; }
+    function standUp() {
+      if (!mySeat) return;
+      var st = mySeat;
+      if (st.occ === PLAYER_SEAT) st.occ = null;
+      camera.position.x = st.ax; camera.position.z = st.az;
+      mySeat = null; mySitT = 0;
+    }
+    sitBtn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      if (mySeat) standUp(); else if (nearSeatNow) sitDown(nearSeatNow);
+    });
+    window.addEventListener('keydown', function(e) {
+      if (typingInField(e) || !active || isInspecting || e.code !== 'KeyE') return;
+      if (mySeat) standUp(); else if (nearSeatNow) sitDown(nearSeatNow);
+    });
+
+    // ---- live visitors: everyone in the gallery at the same time sees each other ----
+    // Deploy the small relay in /server, then paste its wss:// address here. Leave '' to run without live visitors.
+    var MULTIPLAYER_URL = '';
+    var myId = Math.random().toString(36).slice(2, 10), myName = 'Guest';
+    var remotes = {}, netSock = null, netLast = 0, netSent = { x: 1e9, z: 1e9, y: 1e9 }, netStarted = false;
+    function startMultiplayer() {
+      myName = 'Guest ' + (1000 + Math.floor(Math.random() * 9000));
+      if (!MULTIPLAYER_URL || netStarted) return;
+      netStarted = true; netConnect();
+    }
+    function netConnect() {
+      var s;
+      try { s = new WebSocket(MULTIPLAYER_URL); } catch (e) { return; }
+      netSock = s;
+      s.onopen = function() { netLast = 0; netSent = { x: 1e9, z: 1e9, y: 1e9 }; };
+      s.onmessage = function(ev) {
+        var m; try { m = JSON.parse(ev.data); } catch (e) { return; }
+        if (!m || typeof m.id !== 'string' || m.id === myId) return;
+        if (m.t === 's') netUpsert(m); else if (m.t === 'bye') netRemove(m.id);
+      };
+      s.onclose = function() {
+        if (netSock === s) netSock = null;
+        Object.keys(remotes).forEach(function(id) { netRemove(id); });
+        setTimeout(netConnect, 3000);
+      };
+      s.onerror = function() { try { s.close(); } catch (e) {} };
+    }
+    function netUpsert(m) {
+      var v = remotes[m.id];
+      if (!v) {
+        var col = NPC_COLORS_NET[(parseInt(m.id.slice(0, 4), 36) || 0) % NPC_COLORS_NET.length];
+        v = makeMannequin(String(m.name || 'Guest').slice(0, 16), col, +m.x || 0, +m.z || 0, true);
+        v.yaw = +m.y || 0; v.g.rotation.y = v.yaw;
+        remotes[m.id] = v;
+      }
+      v.net.x = clampN(+m.x || 0, -11.5, 11.5); v.net.z = clampN(+m.z || 0, -7.5, 7.5); v.net.yaw = +m.y || 0; v.net.sit = m.q ? 1 : 0;
+      v.seen = performance.now();
+    }
+    var NPC_COLORS_NET = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
+    function netRemove(id) {
+      var v = remotes[id]; if (!v) return;
+      delete remotes[id];
+      var i = visitors.indexOf(v); if (i >= 0) visitors.splice(i, 1);
+      scene.remove(v.g);
+      v.tag.material.map.dispose(); v.tag.material.dispose();
+    }
+    function netTick() {
+      var now = performance.now();
+      Object.keys(remotes).forEach(function(id) { if (now - remotes[id].seen > 12000) netRemove(id); });
+      if (!netSock || netSock.readyState !== 1 || !active) return;
+      var x = camera.position.x, z = camera.position.z, yaw = eulerY + Math.PI;
+      var q = (mySeat && mySitT > 0.6) ? 1 : 0;
+      var moved = Math.abs(x - netSent.x) > 0.03 || Math.abs(z - netSent.z) > 0.03 || Math.abs(angDiff(yaw, netSent.y)) > 0.05 || q !== netSent.q;
+      if (now - netLast < (moved ? 120 : 2000)) return;
+      netLast = now; netSent = { x: x, z: z, y: yaw, q: q };
+      netSock.send(JSON.stringify({ t: 's', id: myId, name: myName, x: +x.toFixed(2), z: +z.toFixed(2), y: +yaw.toFixed(2), q: q }));
+    }
+
+    var clock = new THREE.Clock();
+    var forwardVec = new THREE.Vector3();
+    var rightVec = new THREE.Vector3();
+
+    function animate() {
+      requestAnimationFrame(animate);
+      var delta = Math.min(clock.getDelta(), 0.1);
+
+      if (active && !isInspecting) {
+        camera.rotation.y = eulerY;
+        camera.rotation.x = eulerX;
+
+        var f = moveInput.forward;
+        var r = moveInput.right;
+        if (!isMobileMode) {
+          f = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+          r = (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0) - (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0);
+        }
+
+        camera.getWorldDirection(forwardVec);
+        forwardVec.y = 0; forwardVec.normalize();
+        rightVec.crossVectors(camera.up, forwardVec).negate();
+
+        if (mySeat) {
+          if (mySitT >= 0.9 && (Math.abs(f) > 0.3 || Math.abs(r) > 0.3)) {
+            standUp();
+          } else {
+            mySitT = Math.min(1, mySitT + delta / 0.8);
+            var se = smooth(mySitT);
+            camera.position.x = mySeat.ax + (mySeat.x - mySeat.ax) * se;
+            camera.position.z = mySeat.az + (mySeat.z - mySeat.az) * se;
+            camera.position.y = 1.6 - 0.45 * se;
+            if (mySitT < 1) eulerY += angDiff(eulerY, mySeat.yaw - Math.PI) * Math.min(1, delta * 4);   // turn to face the way the bench faces
+          }
+        }
+        if (!mySeat) {
+          var speed = 3.8 * delta;
+          camera.position.addScaledVector(forwardVec, f * speed);
+          camera.position.addScaledVector(rightVec, r * speed);
+
+          camera.position.x = Math.max(-11.3, Math.min(11.3, camera.position.x));
+          camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
+          camera.position.y += (1.6 - camera.position.y) * Math.min(1, delta * 6);   // back up to standing height
+        }
+
+        raycaster.setFromCamera({ x: 0, y: 0 }, camera);
+        var hits = raycaster.intersectObjects(interactables);
+
+        if (hits.length > 0 && hits[0].distance < 7.0) {
+          var hit = hits[0].object;
+          currentLookAtTarget = hit.userData;
+          if (hit.userData.link) hintText.textContent = isMobileMode ? hit.userData.hint : 'Press [ I ] to ' + hit.userData.hint;
+          else hintText.textContent = isMobileMode ? 'Artwork in view' : 'Press [ I ] to Inspect Artwork';
+          inspectActionBtn.textContent = hit.userData.link ? 'Join' : 'Inspect';
+          promptHint.classList.add('visible');
+
+          if (currentTargetId !== hit.userData.id) {
+            sharedAudio.pause();
+            currentTargetId = hit.userData.id;
+            if (hit.userData.audioSrc) {
+              currentAudio = sharedAudio;
+              sharedAudio.src = hit.userData.audioSrc;
+              sharedAudio.play().catch(function() {});
+
+              audioArtistText.textContent = hit.userData.artist;
+              audioTitleText.textContent = hit.userData.title;
+              audioUi.classList.add('visible');
+            } else {
+              currentAudio = null;
+            }
+          }
+        } else {
+          currentLookAtTarget = null;
+          promptHint.classList.remove('visible');
+          if (currentAudio) {
+            currentAudio.pause();
+            currentAudio = null;
+            audioUi.classList.remove('visible');
+          }
+          currentTargetId = null;
+        }
+
+        nearSeatNow = null;
+        if (!mySeat) {
+          var nsd = 1.8;
+          SEATS.forEach(function(st) {
+            if (st.occ) return;
+            var sd = Math.min(Math.hypot(st.ax - camera.position.x, st.az - camera.position.z), Math.hypot(st.x - camera.position.x, st.z - camera.position.z));
+            if (sd < nsd) { nsd = sd; nearSeatNow = st; }
+          });
+        }
+        var showSit = !!nearSeatNow || (mySeat && mySitT >= 0.9);
+        sitBtn.style.display = (isMobileMode && showSit) ? 'inline-block' : 'none';
+        if (showSit) {
+          sitBtn.textContent = mySeat ? 'Stand' : 'Sit';
+          var sitTxt = mySeat ? (isMobileMode ? 'Seated' : 'Move to stand up') : (isMobileMode ? 'Bench nearby' : 'Press [ E ] to sit');
+          hintText.textContent = currentLookAtTarget && !isMobileMode ? hintText.textContent + '   ·   ' + (mySeat ? 'move to stand' : '[ E ] to sit') : sitTxt;
+          promptHint.classList.add('visible');
+        } else {
+          sitBtn.style.display = 'none';
+        }
+
+        if (currentAudio && !currentAudio.paused && currentAudio.duration) {
+          var pct = (currentAudio.currentTime / currentAudio.duration) * 100;
+          trackProgress.style.width = pct + '%';
+          var mins = Math.floor(currentAudio.currentTime / 60);
+          var secs = Math.floor(currentAudio.currentTime % 60);
+          audioTimeDisplay.textContent = mins + ':' + (secs < 10 ? '0' : '') + secs;
+        }
+      }
+
+      if (DEMO_VISITORS || MULTIPLAYER_URL) {
+        playerPos.x = camera.position.x; playerPos.z = camera.position.z;
+        updateVisitors(delta);
+        fadeTags();
+        netTick();
+      }
+      renderer.render(scene, camera);
+    }
+    animate();
+
+    window.addEventListener('resize', function() {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+  </script>
+</body>
+</html>

@@ -817,7 +817,6 @@
     //   physicalPrice  e.g. '₦150,000' (optional)
     // The comment on each line says which piece it is.
     var ARTWORK_INFO = {
-      painting_1: { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 3  (empty landscape)
       north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (ash-01)
       north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (ash-02)
       north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
@@ -1360,7 +1359,7 @@
       var base = src.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
       return SCREENING_SHOW.indexOf(base) >= 0;
     }
-    var NO_PLAQUE = { east_tl:1, east_ml:1, east_tr:1, east_mr:1 };
+    var NO_PLAQUE = { east_tl:1, east_tr:1 };
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
     function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
@@ -1444,19 +1443,17 @@
     }
 
     // --- EAST WALL: EVENLY SPACED GALLERY LAYOUT (X = 11.95, RotY = -Math.PI / 2) ---
-    // Centre landscape piece: left empty for now
-    activeArtist = ARTIST_NAME;
-    createArtwork('painting_1', 11.95, 3.1, 0.0, -Math.PI / 2, 6.4, 4.2, 'UNTITLED 3', '', null, '');
+    // (no centre piece: the middle of the east wall is left bare)
 
-    // Aka (left of the landscape piece) and Monty (right): 2 in the top row, 1 beside it
+    // Aka (left half) and Monty (right half): each is 1 on top, 2 side by side under
     activeArtist = 'Aka';
-    createArtwork('east_tl', 11.95, 6.65, -5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 7', '', './images/aka-01.jpg', '');
-    createArtwork('east_ml', 11.95, 6.65, -1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 8', '', './images/aka-02.jpg', '');
-    createArtwork('east_bl', 11.95, 3.1, -5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 9', '', './images/aka-03.jpg', '');
+    createArtwork('east_tl', 11.95, 5.25, -3.9, -Math.PI / 2, 3.4, 3.6, 'UNTITLED 7', '', './images/aka-01.jpg', '');
+    createArtwork('east_ml', 11.95, 1.9, -5.65, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 8', '', './images/aka-02.jpg', '');
+    createArtwork('east_bl', 11.95, 1.9, -2.15, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 9', '', './images/aka-03.jpg', '');
     activeArtist = 'Monty';
-    createArtwork('east_tr', 11.95, 6.65, 1.9, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 10', '', './images/monty-01.PNG', '');
-    createArtwork('east_mr', 11.95, 6.65, 5.7, -Math.PI / 2, 3.3, 2.0, 'UNTITLED 11', '', './images/monty-02.PNG', '');
-    createArtwork('east_br', 11.95, 3.1, 5.5, -Math.PI / 2, 3.4, 4.0, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
+    createArtwork('east_tr', 11.95, 5.25, 3.9, -Math.PI / 2, 3.4, 3.6, 'UNTITLED 10', '', './images/monty-01.PNG', '');
+    createArtwork('east_mr', 11.95, 1.9, 2.15, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 11', '', './images/monty-02.PNG', '');
+    createArtwork('east_br', 11.95, 1.9, 5.65, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
 
     // --- NORTH WALL: one straight row, Ash then Nuel ---
     activeArtist = 'Ash';
