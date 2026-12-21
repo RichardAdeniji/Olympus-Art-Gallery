@@ -719,10 +719,18 @@
 
   <div id="overlay">
     <h1>Virtual Art Gallery</h1>
-    <p>Please select your device to enter the exhibition</p>
-    <div class="btn-container">
-      <button class="device-btn" id="btn-desktop">Desktop</button>
-      <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+    <div id="gate-step" style="display:none;">
+      <p>This is an exclusive screening.<br>Enter the email you were invited with to continue.</p>
+      <input id="gate-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" style="margin:0 0 18px;padding:12px 16px;width:min(300px,80vw);text-align:center;background:#1a1a1f;border:1px solid #3a3a40;border-radius:4px;color:#f5f4ef;font-size:16px;user-select:text;-webkit-user-select:text;">
+      <div><button class="device-btn" id="gate-btn">Enter</button></div>
+      <p id="gate-msg" style="display:none;max-width:420px;margin:22px auto 0;color:#e8b4a0;line-height:1.5;"></p>
+    </div>
+    <div id="device-step">
+      <p>Please select your device to enter the exhibition</p>
+      <div class="btn-container">
+        <button class="device-btn" id="btn-desktop">Desktop</button>
+        <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+      </div>
     </div>
   </div>
 
@@ -1359,6 +1367,86 @@
       var base = src.split('/').pop().replace(/\.[^.]+$/, '').toLowerCase();
       return SCREENING_SHOW.indexOf(base) >= 0;
     }
+    // ---- email gate for the exclusive screening (only active while EXCLUSIVE_SCREENING is true) ----
+    // The invited emails are stored as SHA-256 fingerprints, not as readable addresses.
+    var GATE_ALLOWED = [
+      '9aaec9eb8daeb93b4195c59ff6c379a3e456516947decb1287500e5e2fb19fb6',
+      '97c6e7c1c46cea16bbb6b7dfba7dbce1cf6b9c0d3012f6ff59491588c544dfe6',
+      'da9ba2ceca6171a51190343a53c633a1028f8391969a8eb0ae8808ce2ac2fd86',
+      '62fa83754e7cc947e2f59c05da5b7c0ae4f4a88f51e53d3ca7ea10015c5f8887',
+      'b922da863224017fb2a6d2ac1035fd30c9ad60b04210ac00e96e38bd0a07d776',
+      '342fad2336ec2415369a5df141f65e71f45bd3565c3794fc1dc02128f8e08560',
+      'fb00646cedfeaeebff54e371a3f9f4198251bc757795dfa9ace1cad6164967d4',
+      'd5dae1011c19a9b3ebcdd9062251a43a49b70247efa4766709dd7de701003670',
+      'f5ab3d7591d4ad32efad2e0809e0a18ae429abca1e1c2c40d6d2c7efa1fd6a27',
+      'f5a0e8a97654892ea1f0656dacb24b341dc957ac3053cd671f881bacf433c2b5',
+      'fc3d612f655c55834fd3ef0276587606695cdba0ef03a7fbd526e9dbdbfc9285',
+      '0eaac519750c995ab1a669a215e1df70f8329520dc3b92e42fb87a1b06bed38a',
+      '5b8354a5ecbf026e449415f1ad7f434fe98ee39668e6f1590bdb9abcb32aa869',
+      'dce7a6d7938d76563a2eb49f22a46aee65cfb48b25e10ab51f36c07b1c1af7b7',
+      '83837f66012294af8be4cfc9d58bbf17beaf68b43bac2cf76e5bbb68526ce58d',
+      '52d7f3d557869d6204e3ddccfc95cf1313bd0aa0f499d1b8227fc63bd15e6e61',
+      '2da5ca63e8eb8adbd138a959b297e40ad9832d53401d420cbe6ee0126c61e0af',
+      '190728d11f7035e0a0174f99a86d746c2309d5f8c0fdde2dd998dfd3327f1f91',
+      '2c97aef8ef84cb5a294994551c8c9fe8921aa78b713d463cc75adad0d1baa049',
+      'b98f1ba96c19478c5b0106df821babb2fdb1b98687e83db1d59acaff767da2ab',
+      'edfda87f53f044e67f0a774495cd308deb4ac39619aa81cbc79569af74d90f0c',
+      'a30ab88241fee5c698ab44dff961e1ee36c6f7f92b3d6ef5b33f5ff19b188d4a',
+      '1b5518bb29001f446b4682c36df4be3ce5da68062d1ebafcb8c230ffd077de7e',
+      '20d5105b1c4f3958a79878a8ce6fc412dc6f4e32bf8733f385c1026398347f4f',
+      '6f958ac497bfe68356575b8f52a633cc7c7485de77b2db16f7ee9622e820165c',
+      '64e997d3141507b9880f1dfbf20b6b365f30670b328c427f733ce7950649c06e',
+      'adcad781c5b19bde5373a38d5ace784709dc674e3af674382df278a2adcc4988',
+      '09104c96bd58b4e2cdf9806f6e5f19163f01212215b715f87f734d950076d93e',
+      'a5b0e004962d23d7757b3b9468410f7ec59ee017d92353ca87f1378b8c5bd06f',
+      'bdb80a500e873bcef3df62697ae0f2afb62870d8d09ded9d3086275d14af50ad',
+      'e318824314aba904a141df728ae85a8862f3f7d93fa36c4635761704ad8ecb25',
+      '0709c20afa0775d547ca021925cfe5f5a7d9388e950f404ae3a30d8984169dc1',
+      '42b182cbac0d3734b5030d4deb14e90e6b06624a2b9500ed4a7112cd6c9d600f',
+      '8a65fbe9bfa876c0f39e10f89880b53a642edf4d6926bfa3bb3f681fd1658905',
+      '64ac9ed121c7a99fcae87cbbc56032fdfa0c5e4758a22f63fd6db0e2f203b6fc',
+      'c8e1a3cd3d1a58d155c7bfec4eaca26d49f837e314e835420cd60450297cd159',
+      '2f271c1a667696cc6ec442586cb906f157f22ed608981e41a7164ee3df9e7e02',
+      '2408f1a14ad36405763e965678c60ab6dc7ca1f4628074f50d1c0f7849b76a45',
+      '24344fa30256a3569a6b89b2a5b161ed25b678080152fc32b98f7319eea987ed',
+      'b5934c816a57e04d68983e850300e643506e07606d4b28f47b88655773e2a7cc',
+      '793960dacf93a2c8262b38c258d339114f5f52156908827720d9c001f2cc095a',
+      'a1a86c887ff971f945124bdb6b2e6fd4a5a7b8ab84379d70f36c33e9e837d5be',
+      '03aaa154ec76566d78f6d6587ab7995b69e7df36bbd4e411982673567b6fefc7',
+      'cc1a70a955ff5afae1695edf5c1b052b90a356ec9349abfaae468674b81aa5c3',
+      'ae4325c12ca37034186742ff75bd7f37897129b4015f63f78626fcdc0a491483',
+      'bd252ff6d919a43c748030e9e029837d745ee07fded4c51849ab86e788132635',
+      'b31fda7253c0993c1b2cbdbae060c2e1adbbaf5d3d0d6eee05fe4dc5c248f3e6',
+      '91740ff448a4f5da108bc4fb9d23f8f889007579e9690fb6ec72980cb9471988',
+      'b5659f796feaf85e68fb1bf2c0c9fa4f04332b972660b7124b11631866debd0c',
+      'af2d701627b3ada31095ddeca9d4e62ad452f18787e6427cc6e54e8c89f6aa0a',
+      'e8adf998bde5dff35a22bab059ca42921990e97c2f3b01e7290ba6986ef085be'
+    ];
+    (function initGate() {
+      if (!EXCLUSIVE_SCREENING) return;
+      try { if (sessionStorage.getItem('olympus-granted') === '1') return; } catch (e) {}
+      var gate = document.getElementById('gate-step'), dev = document.getElementById('device-step');
+      var input = document.getElementById('gate-email'), msg = document.getElementById('gate-msg');
+      gate.style.display = 'block'; dev.style.display = 'none';
+      function say(t) { msg.textContent = t; msg.style.display = 'block'; }
+      function check() {
+        var email = input.value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('Please enter a valid email address.'); return; }
+        if (!(window.crypto && window.crypto.subtle)) { say('Please open this page over a secure (https) connection.'); return; }
+        var bytes = new TextEncoder().encode('olympus-screening:' + email);
+        window.crypto.subtle.digest('SHA-256', bytes).then(function(buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          if (GATE_ALLOWED.indexOf(hex) >= 0) {
+            try { sessionStorage.setItem('olympus-granted', '1'); } catch (e) {}
+            gate.style.display = 'none'; dev.style.display = '';
+          } else {
+            say("Sorry, this email hasn't been granted access to the exclusive event. You're welcome to take part in the full experience on the 28th and 29th.");
+          }
+        });
+      }
+      document.getElementById('gate-btn').addEventListener('click', check);
+      input.addEventListener('keydown', function(e) { if (e.key === 'Enter') check(); });
+    })();
     var NO_PLAQUE = { east_tl:1, east_tr:1 };
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
