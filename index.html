@@ -728,10 +728,18 @@
 
   <div id="overlay">
     <h1>Virtual Art Gallery</h1>
-    <p>Please select your device to enter the exhibition</p>
-    <div class="btn-container">
-      <button class="device-btn" id="btn-desktop">Desktop</button>
-      <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+    <div id="gate-step" style="display:none;">
+      <p>This is an exclusive screening.<br>Enter the email you were invited with to continue.</p>
+      <input id="gate-email" type="email" inputmode="email" autocomplete="email" autocapitalize="off" spellcheck="false" placeholder="you@email.com" style="margin:0 0 18px;padding:12px 16px;width:min(300px,80vw);text-align:center;background:#1a1a1f;border:1px solid #3a3a40;border-radius:4px;color:#f5f4ef;font-size:16px;user-select:text;-webkit-user-select:text;">
+      <div><button class="device-btn" id="gate-btn">Enter</button></div>
+      <p id="gate-msg" style="display:none;max-width:420px;margin:22px auto 0;color:#e8b4a0;line-height:1.5;"></p>
+    </div>
+    <div id="device-step">
+      <p>Please select your device to enter the exhibition</p>
+      <div class="btn-container">
+        <button class="device-btn" id="btn-desktop">Desktop</button>
+        <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+      </div>
     </div>
   </div>
 
@@ -1400,6 +1408,39 @@
     }
 
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
+    // ---- email gate for the exclusive screening (only active while EXCLUSIVE_SCREENING is true) ----
+    // The invited emails are stored as SHA-256 fingerprints, not as readable addresses.
+    var GATE_ALLOWED = [
+      'b5659f796feaf85e68fb1bf2c0c9fa4f04332b972660b7124b11631866debd0c',
+      'af2d701627b3ada31095ddeca9d4e62ad452f18787e6427cc6e54e8c89f6aa0a',
+      'a1a86c887ff971f945124bdb6b2e6fd4a5a7b8ab84379d70f36c33e9e837d5be',
+      '03aaa154ec76566d78f6d6587ab7995b69e7df36bbd4e411982673567b6fefc7'
+    ];
+    (function initGate() {
+      if (!EXCLUSIVE_SCREENING) return;
+      try { if (sessionStorage.getItem('olympus-granted') === '1') return; } catch (e) {}
+      var gate = document.getElementById('gate-step'), dev = document.getElementById('device-step');
+      var input = document.getElementById('gate-email'), msg = document.getElementById('gate-msg');
+      gate.style.display = 'block'; dev.style.display = 'none';
+      function say(t) { msg.textContent = t; msg.style.display = 'block'; }
+      function check() {
+        var email = input.value.trim().toLowerCase();
+        if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { say('Please enter a valid email address.'); return; }
+        if (!(window.crypto && window.crypto.subtle)) { say('Please open this page over a secure (https) connection.'); return; }
+        var bytes = new TextEncoder().encode('olympus-screening:' + email);
+        window.crypto.subtle.digest('SHA-256', bytes).then(function(buf) {
+          var hex = Array.prototype.map.call(new Uint8Array(buf), function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          if (GATE_ALLOWED.indexOf(hex) >= 0) {
+            try { sessionStorage.setItem('olympus-granted', '1'); } catch (e) {}
+            gate.style.display = 'none'; dev.style.display = '';
+          } else {
+            say("The exclusive event is over, but you can join the main event on the 28th and 29th.");
+          }
+        });
+      }
+      document.getElementById('gate-btn').addEventListener('click', check);
+      input.addEventListener('keydown', function(e) { if (e.key === 'Enter') check(); });
+    })();
     var NO_PLAQUE = { east_tl:1, east_tr:1 };
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
