@@ -1276,12 +1276,19 @@
     });
     var screeningDone = false;
     var musicEndPopup = document.getElementById('music-end-popup'), musicEndTimer = null;
-    function musicFinished() {   // both screening songs have played
-      screeningDone = true;
-      bgMusic.pause();
+    function showMoreMusicNotice() {
       musicEndPopup.classList.add('visible');
       clearTimeout(musicEndTimer);
       musicEndTimer = setTimeout(function() { musicEndPopup.classList.remove('visible'); }, 12000);
+    }
+    var moreMusicShown = false;   // during the screening, tell people once that more music is coming
+    function noticeAfterFullPlaylist() {
+      if (EXCLUSIVE_SCREENING && !moreMusicShown) { moreMusicShown = true; showMoreMusicNotice(); }
+    }
+    function musicFinished() {   // LIMIT_MUSIC only: the screening songs have played, so stop
+      screeningDone = true;
+      bgMusic.pause();
+      showMoreMusicNotice();
     }
     var musicOrder = [], musicPos = 0, musicOn = true, lastAnnounced = null;
     // Random order every visit; no repeats until every track has played
@@ -1321,6 +1328,7 @@
       musicPos++;
       if (musicPos >= musicOrder.length) {
         if (LIMIT_MUSIC) { musicFinished(); return; }
+        noticeAfterFullPlaylist();
         shuffleMusic(musicOrder[musicOrder.length - 1]);
       }
       bgMusic.src = musicOrder[musicPos];
@@ -1352,6 +1360,7 @@
       musicPos++;
       if (musicPos >= musicOrder.length) {
         if (LIMIT_MUSIC) { musicFinished(); return; }
+        noticeAfterFullPlaylist();
         shuffleMusic(musicOrder[musicOrder.length - 1]);
       }
       bgMusic.src = musicOrder[musicPos];
