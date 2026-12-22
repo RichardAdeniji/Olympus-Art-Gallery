@@ -1254,7 +1254,6 @@
     // Background music. Edit the titles and artists here.
     // ---- EXCLUSIVE SCREENING ----
     // true  = only the paintings listed below are shown; every other frame stays on the wall, empty.
-    //         Music is limited to Deerichi and Sett Piece, then a "more music in the main event" popup.
     // false = the full exhibition (a complete copy is also saved as index-full-view.html).
     var EXCLUSIVE_SCREENING = true;
     var SCREENING_SHOW = ['ash-03', 'monty-03', 'aka-02', 'nuel-03', 'saint-iman-01', 'wope-02'];
@@ -1269,9 +1268,11 @@
       { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' },
       { src: './audio/music-4.wav', title: 'NO.9', artist: 'Sett Piece' }
     ];
+    // Music: every song plays. Set LIMIT_MUSIC to true to play only Deerichi + Sett Piece, then show a "more music in the main event" popup.
+    var LIMIT_MUSIC = false;
     var SCREENING_MUSIC = ['./audio/music-3.mp3', './audio/music-4.wav'];   // Deerichi + Sett Piece
     var MUSIC = TRACKS.map(function(t) { return t.src; }).filter(function(src) {
-      return !EXCLUSIVE_SCREENING || SCREENING_MUSIC.indexOf(src) >= 0;
+      return !LIMIT_MUSIC || SCREENING_MUSIC.indexOf(src) >= 0;
     });
     var screeningDone = false;
     var musicEndPopup = document.getElementById('music-end-popup'), musicEndTimer = null;
@@ -1319,7 +1320,7 @@
     bgMusic.addEventListener('ended', function() {
       musicPos++;
       if (musicPos >= musicOrder.length) {
-        if (EXCLUSIVE_SCREENING) { musicFinished(); return; }
+        if (LIMIT_MUSIC) { musicFinished(); return; }
         shuffleMusic(musicOrder[musicOrder.length - 1]);
       }
       bgMusic.src = musicOrder[musicPos];
@@ -1350,7 +1351,7 @@
       if (screeningDone) { startMusic(); return; }
       musicPos++;
       if (musicPos >= musicOrder.length) {
-        if (EXCLUSIVE_SCREENING) { musicFinished(); return; }
+        if (LIMIT_MUSIC) { musicFinished(); return; }
         shuffleMusic(musicOrder[musicOrder.length - 1]);
       }
       bgMusic.src = musicOrder[musicPos];
