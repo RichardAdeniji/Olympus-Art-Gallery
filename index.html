@@ -822,8 +822,8 @@
       'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] },
       'Monty': { socials: [] },
       'Ash': { socials: [] },
-      'Nuel': { socials: [] },
-      'Saint Iman': { socials: [] },
+      'Noel Madu': { socials: [] },
+      'Saint i-man': { socials: [] },
       'Wope': { socials: [] }
     };
     // About text and KRE8 links for each artwork.
@@ -837,18 +837,18 @@
       north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (ash-01)
       north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (ash-02)
       north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
-      south_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
-      south_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
+      south_1:    { about: 'Sometimes I’m tormented by my own thoughts…. Who isn’t?', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
+      south_3:    { about: 'I once heard this expression, ‘we all have skeletons in our closet’. Everybody has a particular character trait or something they hide internally that they don’t want others seeing (some more embarrassing than others lol), but most times we spend all our lives trying to hide and balance two identities, forgetting that life is short. Who cares if you’re a little weird, we all are.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
       east_tl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
       east_ml:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
       east_bl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
       east_tr:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 10
       east_mr:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 11
       east_br:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 12
-      south_2:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 13
-      north_4:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 14
-      north_5:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 15
-      north_6:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 16
+      south_2:   { about: 'An outright battle on the concept of zodiac signs. I disagree that astrological discoveries and recordings can tell us everything we need to know about human emotions and character traits. I feel like we’re all more unique and complex than that. Don’t underestimate humanity you dweebs.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 13
+      north_4:   { about: 'Portrays God’s deep longing for mankind, so profound that even the angels’ counsel is drowned out by His love.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // To Yearn (nuel)
+      north_5:   { about: 'Symbolises the strength of the average Nigerian, drawing from Samson’s triumph over the lion to represent our enduring hope of conquering the beast that is Nigeria.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // Samson Dauda (nuel)
+      north_6:   { about: 'A mind map showing my desires, my battles and my current state of mind in relation to sin, life and people in my life.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // Noel Mádu (nuel)
       south_4:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 17
       south_5:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 18
       south_6:   { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }  // UNTITLED 19
@@ -1394,7 +1394,10 @@
       var c = document.createElement('canvas'); c.width = 320; c.height = 200;
       var x = c.getContext('2d');
       x.fillStyle = '#ece8df'; x.fillRect(0, 0, 320, 200);
-      x.fillStyle = '#1c1b19'; x.font = 'bold 30px Georgia, serif'; x.fillText(title, 20, 58);
+      x.fillStyle = '#1c1b19';
+      var fs = 30; x.font = 'bold ' + fs + 'px Georgia, serif';
+      while (x.measureText(title).width > 280 && fs > 16) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
+      x.fillText(title, 20, 58);
       x.fillStyle = '#4a463f'; x.font = 'italic 22px Georgia, serif';
       var words = desc.split(' '), line = '', y = 100;
       for (var i = 0; i < words.length; i++) {
@@ -1538,21 +1541,21 @@
     createArtwork('east_mr', 11.95, 1.9, 2.15, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 11', '', './images/monty-02.PNG', '');
     createArtwork('east_br', 11.95, 1.9, 5.65, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 12', '', './images/monty-03.jpeg', '');
 
-    // --- NORTH WALL: one straight row, Ash then Nuel ---
+    // --- NORTH WALL: one straight row, Ash then Noel Madu ---
     activeArtist = 'Ash';
     createArtwork('north_1', -9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 1', '', './images/ash-01.jpg', '');
     createArtwork('north_2', -5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 2', '', './images/ash-02.jpg', '');
     createArtwork('north_3', -2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 4', '', './images/ash-03.jpg', '');
-    activeArtist = 'Nuel';
-    createArtwork('north_4', 2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 14', '', './images/nuel-01.jpeg', '');
-    createArtwork('north_5', 5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 15', '', './images/nuel-02.jpeg', '');
-    createArtwork('north_6', 9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 16', '', './images/nuel-03.jpeg', '');
+    activeArtist = 'Noel Madu';
+    createArtwork('north_4', 2.4, 2.6, -7.95, 0, 3.0, 3.2, 'To Yearn', '', './images/nuel-01.jpeg', '');
+    createArtwork('north_5', 5.9, 2.6, -7.95, 0, 3.0, 3.2, 'Samson Dauda', '', './images/nuel-02.jpeg', '');
+    createArtwork('north_6', 9.4, 2.6, -7.95, 0, 3.0, 3.2, 'Noel Mádu', '', './images/nuel-03.jpeg', '');
 
-    // --- SOUTH WALL: one straight row, Wope then Saint Iman (as seen from inside) ---
-    activeArtist = 'Saint Iman';
-    createArtwork('south_2', -2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 13', '', './images/saint-iman-01.jpg', '');
-    createArtwork('south_1', -5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 5', '', './images/saint-iman-02.jpg', '');
-    createArtwork('south_3', -9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 6', '', './images/saint-iman-03.jpg', '');
+    // --- SOUTH WALL: one straight row, Wope then Saint i-man (as seen from inside) ---
+    activeArtist = 'Saint i-man';
+    createArtwork('south_2', -2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Death to Sagittarius', '2026', './images/saint-iman-01.jpg', '');
+    createArtwork('south_1', -5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Die Qual', '2026', './images/saint-iman-02.jpg', '');
+    createArtwork('south_3', -9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Split Punk', '2026', './images/saint-iman-03.jpg', '');
     activeArtist = 'Wope';
     createArtwork('south_4', 9.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 17', '', './images/wope-01.jpeg', '');
     createArtwork('south_5', 5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'UNTITLED 18', '', './images/wope-02.jpeg', '');
