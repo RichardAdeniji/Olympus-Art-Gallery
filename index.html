@@ -1395,11 +1395,25 @@
       var x = c.getContext('2d');
       x.fillStyle = '#ece8df'; x.fillRect(0, 0, 320, 200);
       x.fillStyle = '#1c1b19';
+      // long titles shrink a little, then split over two lines
       var fs = 30; x.font = 'bold ' + fs + 'px Georgia, serif';
-      while (x.measureText(title).width > 280 && fs > 16) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
-      x.fillText(title, 20, 58);
+      while (x.measureText(title).width > 280 && fs > 22) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
+      var tl = [title], descY = 100;
+      if (x.measureText(title).width > 280) {
+        var tw = title.split(' '), best = 1, bd = 1e9;
+        for (var k = 1; k < tw.length; k++) {
+          var d = Math.abs(tw.slice(0, k).join(' ').length - tw.slice(k).join(' ').length);
+          if (d < bd) { bd = d; best = k; }
+        }
+        tl = [tw.slice(0, best).join(' '), tw.slice(best).join(' ')];
+        fs = 24; x.font = 'bold ' + fs + 'px Georgia, serif';
+        while (Math.max(x.measureText(tl[0]).width, x.measureText(tl[1]).width) > 280 && fs > 14) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
+        descY = 112;
+      }
+      x.fillText(tl[0], 20, tl.length > 1 ? 46 : 58);
+      if (tl[1]) x.fillText(tl[1], 20, 76);
       x.fillStyle = '#4a463f'; x.font = 'italic 22px Georgia, serif';
-      var words = desc.split(' '), line = '', y = 100;
+      var words = desc.split(' '), line = '', y = descY;
       for (var i = 0; i < words.length; i++) {
         var test = line + words[i] + ' ';
         if (x.measureText(test).width > 280 && line) { x.fillText(line, 20, y); line = words[i] + ' '; y += 28; }
@@ -1543,9 +1557,9 @@
 
     // --- NORTH WALL: one straight row, Ash then Noel Madu ---
     activeArtist = 'Ash';
-    createArtwork('north_1', -9.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 1', '', './images/ash-01.jpg', '');
-    createArtwork('north_2', -5.9, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 2', '', './images/ash-02.jpg', '');
-    createArtwork('north_3', -2.4, 2.6, -7.95, 0, 3.0, 3.2, 'UNTITLED 4', '', './images/ash-03.jpg', '');
+    createArtwork('north_1', -9.4, 2.6, -7.95, 0, 3.0, 3.2, 'Ash is trapped', '', './images/ash-01.jpg', '');
+    createArtwork('north_2', -5.9, 2.6, -7.95, 0, 3.0, 3.2, 'Ashydinho', '', './images/ash-02.jpg', '');
+    createArtwork('north_3', -2.4, 2.6, -7.95, 0, 3.0, 3.2, 'Ash wants to be a child again', '', './images/ash-03.jpg', '');
     activeArtist = 'Noel Madu';
     createArtwork('north_4', 2.4, 2.6, -7.95, 0, 3.0, 3.2, 'To Yearn', '', './images/nuel-01.jpeg', '');
     createArtwork('north_5', 5.9, 2.6, -7.95, 0, 3.0, 3.2, 'Samson Dauda', '', './images/nuel-02.jpeg', '');
