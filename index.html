@@ -103,6 +103,55 @@
       font-size: 0.95rem;
     }
 
+    /* ---- entrance doors ---- */
+    #overlay.doors-on { background: transparent; padding: 0; }
+    #door-step { position: absolute; inset: 0; perspective: 1600px; overflow: hidden; }
+    .door {
+      position: absolute; top: 0; bottom: 0; width: 50.3%;
+      background: linear-gradient(90deg, #2a190d 0%, #4a2f1a 35%, #5b3a20 50%, #3d2615 80%, #24150b 100%);
+      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65);
+      backface-visibility: hidden; z-index: 1;
+      transition: transform 2.1s cubic-bezier(.55, .05, .25, 1), opacity 0.7s ease 1.6s;
+    }
+    .door::before {
+      content: ''; position: absolute; inset: 6% 9%;
+      border: 2px solid rgba(201, 162, 74, 0.55);
+      box-shadow: inset 0 0 0 12px rgba(0, 0, 0, 0.18), inset 0 0 0 14px rgba(201, 162, 74, 0.22);
+    }
+    .door::after {
+      content: ''; position: absolute; top: 50%; width: 16px; height: 16px; margin-top: -8px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f3dc95, #a8832d 70%); box-shadow: 0 0 8px rgba(0, 0, 0, 0.6);
+    }
+    .door-l { left: 0; transform-origin: 0 50%; border-right: 2px solid #120a05; }
+    .door-l::after { right: 14px; }
+    .door-r { right: 0; transform-origin: 100% 50%; border-left: 2px solid #120a05; }
+    .door-r::after { left: 14px; }
+    #door-step.opening .door-l { transform: rotateY(100deg); opacity: 0; }
+    #door-step.opening .door-r { transform: rotateY(-100deg); opacity: 0; }
+    #door-text {
+      position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); z-index: 2;
+      text-align: center; padding: 0 24px; color: #f3e6c4; text-shadow: 0 2px 18px rgba(0, 0, 0, 0.85);
+      transition: opacity 0.6s ease;
+    }
+    #door-step.opening #door-text { opacity: 0; pointer-events: none; }
+    #door-text .welcome-small { letter-spacing: 6px; text-transform: uppercase; font-size: 0.95rem; color: #d9c48a; margin-bottom: 14px; }
+    #door-text h1 {
+      font-family: Georgia, 'Times New Roman', serif; font-weight: 300; text-transform: uppercase;
+      letter-spacing: 6px; line-height: 1.25; margin: 0 0 34px; font-size: clamp(1.5rem, 5.4vw, 3.3rem); color: #f7edd0;
+    }
+    #door-text h1 span { display: block; color: #d9c48a; letter-spacing: 12px; margin-top: 6px; }
+    #enter-btn {
+      border-color: #c9a24a; color: #f7edd0; background: rgba(20, 12, 6, 0.55); padding: 14px 44px;
+      animation: enterIn 1.2s ease 3s both;
+    }
+    @keyframes enterIn { 0% { opacity: 0; visibility: hidden; } 1% { visibility: visible; } 100% { opacity: 1; visibility: visible; } }
+    #resume-panel { display: none; }
+    #door-step.paused .door, #door-step.paused #door-text { display: none; }
+    #door-step.paused #resume-panel {
+      display: flex; position: absolute; inset: 0; align-items: center; justify-content: center;
+      background: rgba(10, 10, 12, 0.7); z-index: 3;
+    }
+
     .btn-container {
       display: flex;
       gap: 20px;
@@ -209,9 +258,9 @@
       text-transform: uppercase;
     }
     .buy-btn.secondary { background: transparent; color: #f5f4ef; border: 1px solid #6f6b61; }
-    .inspect-artist-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; }
-    .inspect-artist-row .buy-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
-    .inspect-artist-row .buy-btn { padding: 7px 14px; font-size: 0.75rem; }
+    .inspect-right { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 10px 16px; }
+    .inspect-right .buy-row { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .inspect-right .buy-btn { padding: 7px 14px; font-size: 0.75rem; }
     .buy-none { font-size: 0.85rem; color: #6f6b61; font-style: italic; }
 
     .delivery-form {
@@ -250,24 +299,28 @@
 
     .inspect-artist-block {
       display: flex;
-      flex-direction: column;
-      gap: 8px;
+      flex-direction: row;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
     }
 
     .inspect-socials {
       display: flex;
       flex-wrap: wrap;
-      gap: 16px;
-      font-size: 0.8rem;
-      letter-spacing: 1px;
+      align-items: center;
+      gap: 8px;
     }
 
     .inspect-socials a {
-      color: #cfcabd;
-      text-decoration: none;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.3);
-      padding-bottom: 1px;
+      width: 32px; height: 32px;
+      display: inline-flex; align-items: center; justify-content: center;
+      color: #cfcabd; text-decoration: none;
+      border: 1px solid rgba(255, 255, 255, 0.28); border-radius: 50%;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
     }
+    .inspect-socials a svg { width: 16px; height: 16px; fill: currentColor; }
+    .inspect-socials a:hover { background: #f5f4ef; color: #111; border-color: #f5f4ef; }
 
     .artist-switcher {
       display: flex;
@@ -669,20 +722,20 @@
     <button class="close-inspect" id="modal-close-btn">✕ Close</button>
     <div class="inspect-container">
       <div class="inspect-header">
-        <div class="inspect-artist-row">
-          <div class="inspect-artist-block">
-            <span class="artist-tab active" id="artist-label">Artist</span>
-            <div class="inspect-socials" id="inspect-socials"></div>
-          </div>
-        <div class="inspect-buy-block">
-          <div class="buy-row">
-            <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
-            <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
-            <span id="buy-none" class="buy-none">Not available yet</span>
-          </div>
+        <div class="inspect-artist-block">
+          <span class="artist-tab active" id="artist-label">Artist</span>
+          <div class="inspect-socials" id="inspect-socials"></div>
         </div>
+        <div class="inspect-right">
+          <div class="inspect-buy-block">
+            <div class="buy-row">
+              <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
+              <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
+              <span id="buy-none" class="buy-none">Not available yet</span>
+            </div>
+          </div>
+          <p class="inspect-title" id="inspect-title">PAINTING 1</p>
         </div>
-        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
       </div>
 
         <div class="delivery-form" id="delivery-form" hidden>
@@ -726,7 +779,7 @@
     </div>
   </div>
 
-  <div id="overlay">
+  <div id="overlay" class="doors-on">
     <h1>Virtual Art Gallery</h1>
     <div id="gate-step" style="display:none;">
       <p>This is an exclusive screening.<br>Enter the email you were invited with to continue.</p>
@@ -734,12 +787,15 @@
       <div><button class="device-btn" id="gate-btn">Enter</button></div>
       <p id="gate-msg" style="display:none;max-width:420px;margin:22px auto 0;color:#e8b4a0;line-height:1.5;"></p>
     </div>
-    <div id="device-step">
-      <p>Please select your device to enter the exhibition</p>
-      <div class="btn-container">
-        <button class="device-btn" id="btn-desktop">Desktop</button>
-        <button class="device-btn" id="btn-mobile">Mobile / Tablet</button>
+    <div id="door-step">
+      <div class="door door-l"></div>
+      <div class="door door-r"></div>
+      <div id="door-text">
+        <div class="welcome-small">Welcome to the</div>
+        <h1>Olympus<br>Virtual Art Exhibition<span>2026</span></h1>
+        <button class="device-btn" id="enter-btn">Enter</button>
       </div>
+      <div id="resume-panel"><button class="device-btn" id="resume-btn">Click to continue</button></div>
     </div>
   </div>
 
@@ -958,6 +1014,12 @@
 
     var artistLabel = document.getElementById('artist-label');
     var inspectSocials = document.getElementById('inspect-socials');
+    var SOCIAL_ICONS = {
+      'Instagram': 'M12 0C8.74 0 8.333.015 7.053.072 5.775.132 4.905.333 4.14.63c-.789.306-1.459.717-2.126 1.384S.935 3.35.63 4.14C.333 4.905.131 5.775.072 7.053.012 8.333 0 8.74 0 12s.015 3.667.072 4.947c.06 1.277.261 2.148.558 2.913.306.788.717 1.459 1.384 2.126.667.666 1.336 1.079 2.126 1.384.766.296 1.636.499 2.913.558C8.333 23.988 8.74 24 12 24s3.667-.015 4.947-.072c1.277-.06 2.148-.262 2.913-.558.788-.306 1.459-.718 2.126-1.384.666-.667 1.079-1.335 1.384-2.126.296-.765.499-1.636.558-2.913.06-1.28.072-1.687.072-4.947s-.015-3.667-.072-4.947c-.06-1.277-.262-2.149-.558-2.913-.306-.789-.718-1.459-1.384-2.126C21.319 1.347 20.651.935 19.86.63c-.765-.297-1.636-.499-2.913-.558C15.667.012 15.26 0 12 0zm0 2.16c3.203 0 3.585.016 4.85.071 1.17.055 1.805.249 2.227.415.562.217.96.477 1.382.896.419.42.679.819.896 1.381.164.422.36 1.057.413 2.227.057 1.266.07 1.646.07 4.85s-.015 3.585-.074 4.85c-.061 1.17-.256 1.805-.421 2.227-.224.562-.479.96-.899 1.382-.419.419-.824.679-1.38.896-.42.164-1.065.36-2.235.413-1.274.057-1.649.07-4.859.07-3.211 0-3.586-.015-4.859-.074-1.171-.061-1.816-.256-2.236-.421-.569-.224-.96-.479-1.379-.899-.421-.419-.69-.824-.9-1.38-.165-.42-.359-1.065-.42-2.235-.045-1.26-.061-1.649-.061-4.844 0-3.196.016-3.586.061-4.861.061-1.17.255-1.814.42-2.234.21-.57.479-.96.9-1.381.419-.419.81-.689 1.379-.898.42-.166 1.051-.361 2.221-.421 1.275-.045 1.65-.06 4.859-.06l.045.03zm0 3.678c-3.405 0-6.162 2.76-6.162 6.162 0 3.405 2.76 6.162 6.162 6.162 3.405 0 6.162-2.76 6.162-6.162 0-3.405-2.76-6.162-6.162-6.162zM12 16c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4zm7.846-10.405c0 .795-.646 1.44-1.44 1.44-.795 0-1.44-.646-1.44-1.44 0-.794.646-1.439 1.44-1.439.793-.001 1.44.645 1.44 1.439z',
+      'TikTok': 'M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z',
+      'X': 'M18.901 1.153h3.68l-8.04 9.19L24 22.846h-7.406l-5.8-7.584-6.638 7.584H.474l8.6-9.83L0 1.154h7.594l5.243 6.932ZM17.61 20.644h2.039L6.486 3.24H4.298Z',
+      'Snapchat': 'M12.206.793c.99 0 4.347.276 5.93 3.821.529 1.193.403 3.219.299 4.847l-.003.06c-.012.18-.022.345-.03.51.075.045.203.09.401.09.3-.016.659-.12 1.033-.301.165-.088.344-.104.464-.104.182 0 .359.029.509.09.45.149.734.479.734.838.015.449-.39.839-1.213 1.168-.089.029-.209.075-.344.119-.45.135-1.139.36-1.333.81-.09.224-.061.524.12.868l.015.015c.06.136 1.526 3.475 4.791 4.014.255.044.435.27.42.509 0 .075-.015.149-.045.225-.24.569-1.273.988-3.146 1.271-.059.091-.12.375-.164.57-.029.179-.074.36-.134.553-.076.271-.27.405-.555.405h-.03c-.135 0-.313-.031-.538-.074-.36-.075-.765-.135-1.273-.135-.3 0-.599.015-.913.074-.6.104-1.123.464-1.723.884-.853.599-1.826 1.288-3.294 1.288-.06 0-.119-.015-.18-.015h-.149c-1.468 0-2.427-.675-3.279-1.288-.599-.42-1.107-.779-1.707-.884-.314-.045-.629-.074-.928-.074-.54 0-.958.089-1.272.149-.211.043-.391.074-.54.074-.374 0-.523-.224-.583-.42-.061-.192-.09-.389-.135-.567-.046-.181-.105-.494-.166-.57-1.918-.222-2.95-.642-3.189-1.226-.031-.063-.052-.15-.055-.225-.015-.243.165-.465.42-.509 3.264-.54 4.73-3.879 4.791-4.02l.016-.029c.18-.345.224-.645.119-.869-.195-.434-.884-.658-1.332-.809-.121-.029-.24-.074-.346-.119-1.107-.435-1.257-.93-1.197-1.273.09-.479.674-.793 1.168-.793.146 0 .27.029.383.074.42.194.789.3 1.104.3.234 0 .384-.06.465-.105l-.046-.569c-.098-1.626-.225-3.651.307-4.837C7.392 1.077 10.739.807 11.727.807l.419-.015h.06z'
+    };
     function showArtist(name) {
       artistLabel.textContent = name;
       inspectSocials.innerHTML = '';
@@ -966,33 +1028,46 @@
       info.socials.forEach(function(sc) {
         var a = document.createElement('a');
         a.href = sc.url; a.target = '_blank'; a.rel = 'noopener noreferrer';
-        a.textContent = sc.label;
+        a.title = sc.label; a.setAttribute('aria-label', sc.label);
+        if (SOCIAL_ICONS[sc.label]) a.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="' + SOCIAL_ICONS[sc.label] + '"/></svg>';
+        else a.textContent = sc.label;
         inspectSocials.appendChild(a);
       });
     }
 
-    document.getElementById('btn-desktop').addEventListener('click', function() {
-      isMobileMode = false;
-      inspectActionBtn.style.display = 'none';
-      hintText.textContent = 'Press [ I ] to Inspect Artwork';
-      navInstructions.style.display = 'block';
+    // The device is detected automatically (IS_MOBILE). Tapping Enter opens the doors and walks the visitor into the hall.
+    var doorStep = document.getElementById('door-step'), enterBtn = document.getElementById('enter-btn');
+    var intro = null;
+    function finishIntro() {
+      overlay.style.display = 'none';
+      if (isMobileMode) {
+        inspectActionBtn.style.display = 'inline-block';
+        hintText.textContent = 'Artwork in view';
+        navInstructions.style.display = 'none';
+        joystickZone.style.display = 'block';
+        tutorial.style.display = 'block';   // "how to use" screen, then startExperience() on Got it
+      } else {
+        inspectActionBtn.style.display = 'none';
+        hintText.textContent = 'Press [ I ] to Inspect Artwork';
+        navInstructions.style.display = 'block';   // the controls box
+        startExperience();
+      }
+    }
+    enterBtn.addEventListener('click', function() {
+      enterBtn.disabled = true;
+      isMobileMode = IS_MOBILE;
       unlockAudio();
+      if (!isMobileMode && document.body.requestPointerLock) document.body.requestPointerLock();
+      doorStep.classList.add('opening');   // the title fades and the doors swing open
+      setTimeout(function() { intro = { t: 0, dur: 3.2, from: -23.7, to: -22 }; }, 800);
+    });
+    // after pressing Esc on desktop the doors stay open; just ask the visitor to continue
+    document.getElementById('resume-btn').addEventListener('click', function() {
+      doorStep.classList.remove('paused');
+      overlay.style.display = 'none';
       if (document.body.requestPointerLock) document.body.requestPointerLock();
       startExperience();
     });
-
-    document.getElementById('btn-mobile').addEventListener('click', function() {
-      isMobileMode = true;
-      inspectActionBtn.style.display = 'inline-block';
-      hintText.textContent = 'Artwork in view';
-      navInstructions.style.display = 'none';
-      joystickZone.style.display = 'block';
-      unlockAudio();
-      overlay.style.display = 'none';
-      tutorial.style.display = 'block';
-    });
-
-    if (IS_MOBILE) document.getElementById('btn-desktop').style.display = 'none';
 
     document.getElementById('tut-ok').addEventListener('click', function() {
       tutorial.style.display = 'none';
@@ -1016,6 +1091,7 @@
     document.addEventListener('pointerlockchange', function() {
       if (document.pointerLockElement !== document.body && !isMobileMode && active && !isInspecting) {
         overlay.style.display = 'flex';
+        doorStep.classList.add('paused');
         active = false;
       }
     });
@@ -1031,7 +1107,7 @@
     camera.rotation.order = 'YXZ';
     
     // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
-    camera.position.set(-22, 1.6, 0);
+    camera.position.set(-23.7, 1.6, 0);
 
     var renderer;
     try {
@@ -1198,6 +1274,39 @@
 
     var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85 }));
     ceiling.position.set(-6, wallHeight, 0);
+
+    // ---- snowfall drifting through the hall ----
+    var SNOWFALL = true;   // false switches the snow off
+    var snow = null, snowArr = null, snowSpeed = null, snowT = 0;
+    if (SNOWFALL) {
+      var SNOW_N = IS_MOBILE ? 450 : 1300;
+      var fc = document.createElement('canvas'); fc.width = fc.height = 32;
+      var fx = fc.getContext('2d'), fg = fx.createRadialGradient(16, 16, 0, 16, 16, 16);
+      fg.addColorStop(0, 'rgba(255,255,255,1)'); fg.addColorStop(0.45, 'rgba(255,255,255,0.65)'); fg.addColorStop(1, 'rgba(255,255,255,0)');
+      fx.fillStyle = fg; fx.fillRect(0, 0, 32, 32);
+      snowArr = new Float32Array(SNOW_N * 3); snowSpeed = new Float32Array(SNOW_N);
+      for (var si = 0; si < SNOW_N; si++) {
+        snowArr[si * 3] = -23.5 + Math.random() * 35; snowArr[si * 3 + 1] = Math.random() * wallHeight; snowArr[si * 3 + 2] = -7.6 + Math.random() * 15.2;
+        snowSpeed[si] = 0.35 + Math.random() * 0.55;
+      }
+      var snowGeo = new THREE.BufferGeometry();
+      snowGeo.setAttribute('position', new THREE.BufferAttribute(snowArr, 3));
+      snow = new THREE.Points(snowGeo, new THREE.PointsMaterial({ map: new THREE.CanvasTexture(fc), size: 0.1, transparent: true, opacity: 0.9, depthWrite: false, sizeAttenuation: true }));
+      snow.frustumCulled = false;
+      scene.add(snow);
+    }
+    function updateSnow(dt) {
+      if (!snow) return;
+      snowT += dt;
+      for (var k = 0; k < snowSpeed.length; k++) {
+        var o = k * 3;
+        snowArr[o + 1] -= snowSpeed[k] * dt;
+        snowArr[o] += Math.sin(snowT * 0.7 + k) * 0.12 * dt;
+        snowArr[o + 2] += Math.cos(snowT * 0.5 + k * 1.7) * 0.1 * dt;
+        if (snowArr[o + 1] < 0) { snowArr[o + 1] = wallHeight; snowArr[o] = -23.5 + Math.random() * 35; snowArr[o + 2] = -7.6 + Math.random() * 15.2; }
+      }
+      snow.geometry.attributes.position.needsUpdate = true;
+    }
     ceiling.rotation.x = Math.PI / 2;
     scene.add(ceiling);
 
@@ -1445,38 +1554,18 @@
     var textureLoader = new THREE.TextureLoader();
     var goldMat = new THREE.MeshStandardMaterial({ color: 0xb08d4a, roughness: 0.4, metalness: 0.65 });
 
-    function makePlaque(title, desc) {
-      var c = document.createElement('canvas'); c.width = 320; c.height = 200;
+    function makePlaque(title) {
+      var c = document.createElement('canvas'); c.width = 1024; c.height = 256;
       var x = c.getContext('2d');
-      x.fillStyle = '#ece8df'; x.fillRect(0, 0, 320, 200);
-      x.fillStyle = '#1c1b19';
-      // long titles shrink a little, then split over two lines
-      var fs = 30; x.font = 'bold ' + fs + 'px Georgia, serif';
-      while (x.measureText(title).width > 280 && fs > 22) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
-      var tl = [title], descY = 100;
-      if (x.measureText(title).width > 280) {
-        var tw = title.split(' '), best = 1, bd = 1e9;
-        for (var k = 1; k < tw.length; k++) {
-          var d = Math.abs(tw.slice(0, k).join(' ').length - tw.slice(k).join(' ').length);
-          if (d < bd) { bd = d; best = k; }
-        }
-        tl = [tw.slice(0, best).join(' '), tw.slice(best).join(' ')];
-        fs = 24; x.font = 'bold ' + fs + 'px Georgia, serif';
-        while (Math.max(x.measureText(tl[0]).width, x.measureText(tl[1]).width) > 280 && fs > 14) { fs--; x.font = 'bold ' + fs + 'px Georgia, serif'; }
-        descY = 112;
-      }
-      x.fillText(tl[0], 20, tl.length > 1 ? 46 : 58);
-      if (tl[1]) x.fillText(tl[1], 20, 76);
-      x.fillStyle = '#4a463f'; x.font = 'italic 22px Georgia, serif';
-      var words = desc.split(' '), line = '', y = descY;
-      for (var i = 0; i < words.length; i++) {
-        var test = line + words[i] + ' ';
-        if (x.measureText(test).width > 280 && line) { x.fillText(line, 20, y); line = words[i] + ' '; y += 28; }
-        else line = test;
-      }
-      x.fillText(line, 20, y);
+      x.fillStyle = '#f6f2e8'; x.fillRect(0, 0, 1024, 256);
+      x.strokeStyle = '#b8952f'; x.lineWidth = 8; x.strokeRect(10, 10, 1004, 236);
+      x.fillStyle = '#14130f'; x.textAlign = 'center'; x.textBaseline = 'middle';
+      var fs = 104; x.font = 'bold ' + fs + 'px Georgia, serif';
+      while (x.measureText(title).width > 930 && fs > 44) { fs -= 2; x.font = 'bold ' + fs + 'px Georgia, serif'; }
+      x.fillText(title, 512, 136);
       var t = new THREE.CanvasTexture(c);
-      return new THREE.MeshStandardMaterial({ map: t, emissive: 0xffffff, emissiveMap: t, emissiveIntensity: 0.45, roughness: 0.9 });
+      t.anisotropy = 4;
+      return new THREE.MeshBasicMaterial({ map: t, toneMapped: false });   // unlit, so it reads clearly from across the room
     }
 
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
@@ -1492,9 +1581,9 @@
     (function initGate() {
       if (!EXCLUSIVE_SCREENING) return;
       try { if (sessionStorage.getItem('olympus-granted') === '1') return; } catch (e) {}
-      var gate = document.getElementById('gate-step'), dev = document.getElementById('device-step');
+      var gate = document.getElementById('gate-step'), dev = document.getElementById('door-step'), ov = document.getElementById('overlay');
       var input = document.getElementById('gate-email'), msg = document.getElementById('gate-msg');
-      gate.style.display = 'block'; dev.style.display = 'none';
+      gate.style.display = 'block'; dev.style.display = 'none'; ov.classList.remove('doors-on');
       function say(t) { msg.textContent = t; msg.style.display = 'block'; }
       function check() {
         var email = input.value.trim().toLowerCase();
@@ -1505,7 +1594,7 @@
           var hex = Array.prototype.map.call(new Uint8Array(buf), function(b) { return ('0' + b.toString(16)).slice(-2); }).join('');
           if (GATE_ALLOWED.indexOf(hex) >= 0) {
             try { sessionStorage.setItem('olympus-granted', '1'); } catch (e) {}
-            gate.style.display = 'none'; dev.style.display = '';
+            gate.style.display = 'none'; dev.style.display = ''; ov.classList.add('doors-on');
           } else {
             say("The exclusive event is over, but you can join the main event on the 28th and 29th.");
           }
@@ -1514,7 +1603,7 @@
       document.getElementById('gate-btn').addEventListener('click', check);
       input.addEventListener('keydown', function(e) { if (e.key === 'Enter') check(); });
     })();
-    var NO_PLAQUE = { east_tl:1, east_tr:1 };
+    var NO_PLAQUE = {};   // every frame has a name plaque
     // w x h is the biggest box this slot can hold. When the image loads, the frame shrinks to
     // hug the painting's true proportions (no letterboxing, no stretching).
     function createArtwork(id, x, y, z, rotY, w, h, pieceTitle, description, imageSrc, audioSrc) {
@@ -1541,8 +1630,8 @@
           var bar = new THREE.Mesh(new THREE.BoxGeometry(ft, fh, 0.09), goldMat); bar.position.set(sd * (fw / 2 + ft / 2), 0, 0.035); deco.add(bar);
         });
         if (!NO_PLAQUE[id]) {
-          var plaque = new THREE.Mesh(new THREE.PlaneGeometry(0.5, 0.31), makePlaque(pieceTitle, description));
-          plaque.position.set(0, -fh / 2 - ft - 0.24, 0.01); deco.add(plaque);
+          var plaque = new THREE.Mesh(new THREE.PlaneGeometry(1.3, 0.325), makePlaque(pieceTitle));
+          plaque.position.set(0, -fh / 2 - ft - 0.22, 0.01); deco.add(plaque);
         }
       }
       buildDeco(w, h);
@@ -1602,11 +1691,11 @@
 
     // Aka (left half) and Monty (right half): each is 1 on top, 2 side by side under
     activeArtist = 'Aka';
-    createArtwork('east_tl', 11.95, 5.25, -3.9, -Math.PI / 2, 3.4, 3.6, 'UNTITLED 7', '', './images/aka-01.jpg', '');
+    createArtwork('east_tl', 11.95, 5.5, -3.9, -Math.PI / 2, 3.4, 3.6, 'UNTITLED 7', '', './images/aka-01.jpg', '');
     createArtwork('east_ml', 11.95, 1.9, -5.65, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 8', '', './images/aka-02.jpg', '');
     createArtwork('east_bl', 11.95, 1.9, -2.15, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 9', '', './images/aka-03.jpg', '');
     activeArtist = 'Monty';
-    createArtwork('east_tr', 11.95, 5.25, 3.9, -Math.PI / 2, 3.4, 3.6, 'Imohag', '', './images/monty-01.PNG', '');
+    createArtwork('east_tr', 11.95, 5.5, 3.9, -Math.PI / 2, 3.4, 3.6, 'Imohag', '', './images/monty-01.PNG', '');
     createArtwork('east_mr', 11.95, 1.9, 2.15, -Math.PI / 2, 3.0, 2.2, 'Ovarum Superum', '', './images/monty-02.PNG', '');
     createArtwork('east_br', 11.95, 1.9, 5.65, -Math.PI / 2, 3.0, 2.2, 'Solace', '', './images/monty-03.jpeg', '');
 
@@ -1942,6 +2031,10 @@
     function updateVisitor(v, dt) {
       var p = v.g.position, j = v.j;
       v.t += dt;
+      if (!v.remote) {   // simulated visitors swap names every so often
+        v.nameT -= dt;
+        if (v.nameT <= 0) { v.nameT = 60; setTagName(v.tag, pickBotName(v.tag.userData.name)); }
+      }
       var desiredHead = 0;
 
       if (v.remote) {
@@ -2102,19 +2195,63 @@
     }
     // ---- visitor logic end ----
 
-    function makeNameTag(name) {
-      var c = document.createElement('canvas');
-      c.width = 256; c.height = 64;
+    // 50 everyday Nigerian first names; the simulated visitors keep swapping between them
+    var BOT_NAMES = ['Chinedu', 'Ngozi', 'Emeka', 'Amaka', 'Tunde', 'Folake', 'Ibrahim', 'Aisha', 'Musa', 'Hauwa', 'Chidi', 'Ifeoma', 'Segun', 'Bisi', 'Yusuf', 'Zainab', 'Obinna', 'Chioma', 'Kelechi', 'Funmi', 'Femi', 'Kemi', 'Uche', 'Nneka', 'Sade', 'Dayo', 'Tobi', 'Damilola', 'Ebuka', 'Adaeze', 'Bukola', 'Gbenga', 'Halima', 'Ikenna', 'Jide', 'Kayode', 'Lola', 'Mohammed', 'Nkechi', 'Olumide', 'Patience', 'Rotimi', 'Sola', 'Temitope', 'Uzoma', 'Abubakar', 'Blessing', 'Emmanuel', 'Fatima', 'Chukwuemeka'];
+    function pickBotName(except) {
+      var n;
+      do { n = BOT_NAMES[Math.floor(Math.random() * BOT_NAMES.length)]; } while (n === except);
+      return n;
+    }
+    function drawTagCanvas(c, name) {
       var x = c.getContext('2d');
+      x.clearRect(0, 0, 256, 64);
       x.fillStyle = 'rgba(18,18,22,0.85)'; x.fillRect(0, 0, 256, 64);
       x.strokeStyle = 'rgba(255,255,255,0.25)'; x.lineWidth = 2; x.strokeRect(1, 1, 254, 62);
       x.fillStyle = '#f5f4ef'; x.font = '28px sans-serif';
       x.textAlign = 'center'; x.textBaseline = 'middle';
       x.fillText(name, 128, 34);
+    }
+    function makeNameTag(name) {
+      var c = document.createElement('canvas');
+      c.width = 256; c.height = 64;
+      drawTagCanvas(c, name);
       var sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
       sp.scale.set(1.1, 0.275, 1);
       sp.position.set(0, 2.05, 0);
+      sp.userData.canvas = c; sp.userData.name = name;
       return sp;
+    }
+    function setTagName(sp, name) {
+      drawTagCanvas(sp.userData.canvas, name);
+      sp.material.map.needsUpdate = true;
+      sp.userData.name = name;
+    }
+
+    // Christmas hat for everyone
+    var HAT = { cone: new THREE.ConeGeometry(0.105, 0.24, 14), brim: new THREE.TorusGeometry(0.1, 0.03, 8, 18), pom: new THREE.SphereGeometry(0.036, 8, 8) };
+    var hatRedMat = new THREE.MeshLambertMaterial({ color: 0xc8102e }), hatGreenMat = new THREE.MeshLambertMaterial({ color: 0x1f7a3a }), hatWhiteMat = new THREE.MeshLambertMaterial({ color: 0xf8f8f8 });
+    // Different ways of wearing it: tilt (rx forward/back, rz sideways), turn (ry), height (py), how the tip falls (bz sideways, bx front/back), length
+    var HAT_STYLES = [
+      { rx: -0.12, rz: 0,     ry: 0,    py: 0.165, bz: 0.25, bx: 0,    len: 1 },      // classic, tip falls to one side
+      { rx: -0.1,  rz: 0.35,  ry: 0,    py: 0.165, bz: -0.7, bx: 0,    len: 1 },      // tilted, tip flops the other way
+      { rx: -0.5,  rz: 0,     ry: 0,    py: 0.185, bz: 0,    bx: -0.9, len: 1.1 },    // pushed back, tip hanging down behind
+      { rx: 0.2,   rz: 0,     ry: 0,    py: 0.15,  bz: 0.2,  bx: 0.7,  len: 1 },      // pulled low, tip drooping forward
+      { rx: -0.1,  rz: -0.3,  ry: 0.7,  py: 0.165, bz: 0.9,  bx: 0,    len: 1.15 },   // jaunty, turned to the side, long tip
+      { rx: -0.2,  rz: 0.15,  ry: -0.5, py: 0.17,  bz: -0.3, bx: -0.3, len: 0.85 }    // small and cheeky
+    ];
+    function makeSantaHat(styleIdx) {
+      var st = HAT_STYLES[styleIdx % HAT_STYLES.length];
+      var red = Math.random() < 0.75 ? hatRedMat : hatGreenMat;   // mostly red, some green
+      var hat = new THREE.Group();
+      var brim = new THREE.Mesh(HAT.brim, hatWhiteMat); brim.rotation.x = Math.PI / 2; hat.add(brim);
+      var tip = new THREE.Group();   // pivots at the brim so the tip can fall any way
+      tip.rotation.set(st.bx, 0, st.bz);
+      var cone = new THREE.Mesh(HAT.cone, red); cone.position.set(0, 0.12 * st.len, 0); cone.scale.y = st.len; tip.add(cone);
+      var pom = new THREE.Mesh(HAT.pom, hatWhiteMat); pom.position.set(0, 0.24 * st.len + 0.01, 0); tip.add(pom);
+      hat.add(tip);
+      hat.position.set(0, st.py, -0.004);
+      hat.rotation.set(st.rx, st.ry, st.rz);
+      return hat;
     }
 
     var G = {
@@ -2183,6 +2320,7 @@
       torso.add(head);
       head.add(part(G.head, skinMat, 0, 0.11, 0));
       head.add(part(G.visor, visorMat, 0, 0.12, 0.095));
+      head.add(makeSantaHat(Math.floor(Math.random() * HAT_STYLES.length)));
 
       function makeArm(side) {
         var arm = new THREE.Group();
@@ -2214,7 +2352,7 @@
         armL: makeArm(1), armR: makeArm(-1), legL: makeLeg(1), legR: makeLeg(-1) };
 
       var tag = makeNameTag(name);
-      tag.position.set(0, 2.05 * hs, 0);
+      tag.position.set(0, 2.3 * hs, 0);   // a bit higher, clear of the Christmas hat
       g.add(tag);
 
       g.position.set(x, 0, z);
@@ -2226,7 +2364,8 @@
         g: g, rig: rig, tag: tag, yaw: yaw, speed: 0, phase: Math.random() * 6, t: Math.random() * 20,
         state: 'stand', wait: 0.3 + Math.random() * 1.5, face: null, target: null, travel: 0, seat: null, sitP: 0,
         vmax: 1.15 + Math.random() * 0.35, glance: 0, glanceT: 1 + Math.random() * 3,
-        pose: 'relaxed', idleTurn: null,
+        pose: 'relaxed', idleTurn: null, nameT: 5 + Math.random() * 55,   // first swap is staggered so the bots don't all change at once
+        
         j: { tl: 0, tr: 0, sl: 0, sr: 0, al: 0, ar: 0, fl: 0, fr: 0, torsoX: 0, torsoY: 0, torsoZ: 0, bob: 0, headX: 0, headY: 0, breath: 0 }
       };
       v.apply = function(v) {
@@ -2249,7 +2388,6 @@
     // name tags fade out with distance so far-away people don't clutter the view
     function fadeTags() {
       visitors.forEach(function(v) {
-        if (!v.remote) { v.tag.visible = false; return; }   // simulated visitors have no name tag
         var d = Math.hypot(v.g.position.x - camera.position.x, v.g.position.z - camera.position.z);
         var op = clampN((16 - d) / 5, 0, 1);
         v.tag.material.opacity = op;
@@ -2258,12 +2396,11 @@
     }
 
     if (DEMO_VISITORS) {
-      var NPC_NAMES = ['Ada', 'Chidi', 'Zainab', 'Tunde', 'Ngozi', 'Emeka', 'Amina', 'Kelechi', 'Funmi', 'Ibrahim', 'Chiamaka', 'Segun', 'Halima', 'Obinna'];
       var NPC_COLORS = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
       var spawnIds = NODES.map(function(n, i) { return i; }).filter(function(i) { return Math.hypot(NODES[i].x + 22, NODES[i].z) > 2.5; });
       spawnIds.sort(function() { return Math.random() - 0.5; });
       for (var q = 0; q < Math.min(IS_MOBILE ? 8 : 14, spawnIds.length); q++) {
-        makeMannequin(NPC_NAMES[q], NPC_COLORS[q % NPC_COLORS.length], NODES[spawnIds[q]].x, NODES[spawnIds[q]].z);
+        makeMannequin(pickBotName(), NPC_COLORS[q % NPC_COLORS.length], NODES[spawnIds[q]].x, NODES[spawnIds[q]].z);
       }
     }
 
@@ -2353,6 +2490,15 @@
     function animate() {
       requestAnimationFrame(animate);
       var delta = Math.min(clock.getDelta(), 0.1);
+      updateSnow(delta);
+
+      if (intro) {   // the walk in through the doors
+        intro.t += delta;
+        var ik = Math.min(1, intro.t / intro.dur), ie = smooth(ik);
+        camera.rotation.y = eulerY; camera.rotation.x = 0;
+        camera.position.set(intro.from + (intro.to - intro.from) * ie, 1.6 + Math.sin(intro.t * 6.5) * 0.02 * (1 - ik), 0);
+        if (ik >= 1) { intro = null; finishIntro(); }
+      }
 
       if (active && !isInspecting) {
         camera.rotation.y = eulerY;
