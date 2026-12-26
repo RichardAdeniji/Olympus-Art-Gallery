@@ -1567,6 +1567,37 @@
       scene.add(cpPoint);
     }
     var cpT = 0;
+    // ---- mascot on the centre plinth (the tree is shown until the model has loaded) ----
+    var mascotScript = document.createElement('script');
+    mascotScript.src = 'https://cdn.jsdelivr.net/npm/three@0.136.0/examples/js/loaders/GLTFLoader.js';
+    mascotScript.onload = function() {
+      new THREE.GLTFLoader().load('./models/mascot.glb', function(gltf) {
+        var mascot = gltf.scene, shadows = [];
+        mascot.traverse(function(o) {
+          if (o.name.indexOf('Ground_Shadow') === 0) shadows.push(o);
+          if (!o.isMesh) return;
+          o.frustumCulled = false;   // posed skinned meshes can otherwise vanish at some angles
+          [].concat(o.material).forEach(function(m) {
+            // match the rest of the gallery, which renders without colour conversion
+            if (m.map) m.map.encoding = THREE.LinearEncoding;
+          });
+        });
+        shadows.forEach(function(o) { o.parent.remove(o); });   // 8 m shadow card from Blender
+        var mixer = new THREE.AnimationMixer(mascot);
+        gltf.animations.forEach(function(clip) {
+          var act = mixer.clipAction(clip);
+          act.setLoop(THREE.LoopOnce); act.clampWhenFinished = true; act.play();
+        });
+        if (gltf.animations.length) mixer.update(gltf.animations[0].duration);
+        mascot.scale.setScalar(1.25);          // about 2.25 m tall; change to resize
+        mascot.position.y = 1.38;              // top of the plinth
+        mascot.rotation.y = -Math.PI / 2;      // faces the entrance
+        cpGroup.add(mascot);
+        xmas.visible = false;
+      }, undefined, function(err) { console.warn('Mascot could not load', err); });
+    };
+    document.head.appendChild(mascotScript);
+
     function updateCenterpiece(dt) {
       cpT += dt;
       updateTree(cpT, dt);
