@@ -142,9 +142,7 @@
     #door-text h1 span { display: block; color: #d9c48a; letter-spacing: 12px; margin-top: 6px; }
     #enter-btn {
       border-color: #c9a24a; color: #f7edd0; background: rgba(20, 12, 6, 0.55); padding: 14px 44px;
-      animation: enterIn 1.2s ease 3s both;
     }
-    @keyframes enterIn { 0% { opacity: 0; visibility: hidden; } 1% { visibility: visible; } 100% { opacity: 1; visibility: visible; } }
     #resume-panel { display: none; }
     #door-step.paused .door, #door-step.paused #door-text { display: none; }
     #door-step.paused #resume-panel {
@@ -875,7 +873,11 @@
     // Artists and their social links. Add more entries to a "socials" list whenever you have them.
     var ARTISTS = {
       'Featured Artist': { socials: [] },   // centre landscape piece (empty for now)
-      'Aka': { socials: [{ label: 'Instagram', url: 'https://www.instagram.com/akahewrote/' }] },
+      'Aka': { socials: [
+        { label: 'Instagram', url: 'https://www.instagram.com/akas.archive/' },
+        { label: 'TikTok', url: 'https://www.tiktok.com/@akahewrote' },
+        { label: 'X', url: 'https://x.com/akahewrote' }
+      ] },
       'Monty': { socials: [
         { label: 'Instagram', url: 'https://www.instagram.com/monty50bandz/' },
         { label: 'TikTok', url: 'https://www.tiktok.com/@monty.ng' },
@@ -909,6 +911,21 @@
         { label: 'Snapchat', url: 'https://www.snapchat.com/add/wrongfestus' },
         { label: 'X', url: 'https://x.com/Wrongfestus' }
       ] },
+      'Mr FNSE': { socials: [
+        { label: 'Instagram', url: 'https://www.instagram.com/mr.fnse/' },
+        { label: 'X', url: 'https://x.com/mrfnse' },
+        { label: 'TikTok', url: 'https://www.tiktok.com/@mr_fnse' }
+      ] },
+      'Skii': { socials: [
+        { label: 'Instagram', url: 'https://www.instagram.com/emskiiiart/' },
+        { label: 'X', url: 'https://x.com/emskiiiart' },
+        { label: 'TikTok', url: 'https://www.tiktok.com/@emskiiiart' }
+      ] },
+      'Xest': { socials: [
+        { label: 'Instagram', url: 'https://www.instagram.com/des1gnedbyx3st/' },
+        { label: 'TikTok', url: 'https://www.tiktok.com/@designedbyxest' },
+        { label: 'X', url: 'https://x.com/designedbyxest' }
+      ] },
       'Buba': { socials: [
         { label: 'Instagram', url: 'https://www.instagram.com/chafardawa_/' },
         { label: 'TikTok', url: 'https://www.tiktok.com/@thechafari' }
@@ -927,9 +944,9 @@
       north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
       south_1:    { about: 'Sometimes I’m tormented by my own thoughts…. Who isn’t?', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
       south_3:    { about: 'I once heard this expression, ‘we all have skeletons in our closet’. Everybody has a particular character trait or something they hide internally that they don’t want others seeing (some more embarrassing than others lol), but most times we spend all our lives trying to hide and balance two identities, forgetting that life is short. Who cares if you’re a little weird, we all are.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
-      east_tl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
-      east_ml:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
-      east_bl:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
+      east_tl:    { about: 'Represents the aftermath of the defeat. Being born and raised Christian, symbolism on and of Christ is deeply engraved in me. After acknowledging my weakness, I always come back to the power strong enough to overcome death and that chooses to accept me despite my weaknesses.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
+      east_ml:    { about: 'The finale. “Fear consumed his heart” is the translation for the writing. Fear is ultimately the thing which motivates transformation, and it’s what keeps me going quite often. This is more or less a self-portrait and it shows what it feels like to constantly learn and grow as a human being.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
+      east_bl:    { about: 'Starts my story with the wounds and deathlike defeat that come with confronting both my inner and outer world and acquiring knowledge about both I’d prepared to face but ultimately am not ready for.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
       east_tr:   { about: 'A nomadic indigene of Tuareg playing a saxophone. Music has no bounds.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 10
       east_mr:   { about: 'She bears all the stars. She’s every Black woman. She’s Mother Africa. She’s the superior ovarium. The superior ovarium.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 11
       east_br:   { about: 'Revelation made to me in my slumber.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 12
@@ -945,7 +962,10 @@
       south_8:    { about: 'A face to face of who you really are. This piece is a freely interpreted piece, it is about a reflection of who we are and the things we want but can’t get because of different forms of limitations.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }  // I Want (wrongfestus01)
     ,
       north_7:    { about: 'Explains an artist/musician from a good background, or once an angel, who is now becoming a demon because of his sins and the choices and lifestyle he has to portray to make it in society.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // The Fallen Angel (otb-01)
-      north_8:    { about: 'Explains how a girl was struggling with continued abuse until she chose to end the abuse and also the abuser.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }   // Revenge in Blood (otb-02)
+      north_8:    { about: 'Explains how a girl was struggling with continued abuse until she chose to end the abuse and also the abuser.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },
+      north_9:   { about: 'Float like a butterfly, sting like a bee.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // The Greatest (tammy-01)
+      north_10:  { about: 'Digital art, 2026. Inspired by Fela Kuti’s wives, the Kalakuta Queens. Three women in dotted face paint and beads, their eyes blank white and their faces blurred like a fading memory. They were more than his wives. They were the presence, the style and the spirit beside the music.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // 3 Wives (skii-01)
+      south_9:   { about: 'A whisper at the ear, an eye opening on the forehead. This piece explores enlightenment reached through dark means, where the knowledge arrives but the smile has to be held in place. Electric blue and deep black push against a saturated red, pulling the light out of a hostile space referencing the red blue gradient.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }   // The Devil Talks to Me (xest-01)
     };
     var infoBox = document.getElementById('inspect-info');
     var aboutEl = document.getElementById('inspect-about');
@@ -1059,7 +1079,7 @@
       unlockAudio();
       if (!isMobileMode && document.body.requestPointerLock) document.body.requestPointerLock();
       doorStep.classList.add('opening');   // the title fades and the doors swing open
-      setTimeout(function() { intro = { t: 0, dur: 3.2, from: -23.7, to: -22 }; }, 800);
+      setTimeout(function() { intro = { t: 0, dur: 3.2, from: -30.7, to: -29 }; }, 800);
     });
     // after pressing Esc on desktop the doors stay open; just ask the visitor to continue
     document.getElementById('resume-btn').addEventListener('click', function() {
@@ -1107,7 +1127,7 @@
     camera.rotation.order = 'YXZ';
     
     // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
-    camera.position.set(-23.7, 1.6, 0);
+    camera.position.set(-30.7, 1.6, 0);
 
     var renderer;
     try {
@@ -1177,14 +1197,14 @@
     var floorTexture = new THREE.CanvasTexture(floorCanvas);
     floorTexture.wrapS = floorTexture.wrapT = THREE.RepeatWrapping;
     floorTexture.anisotropy = Math.min(IS_MOBILE ? 2 : 8, renderer.capabilities.getMaxAnisotropy());
-    floorTexture.repeat.set(9, 4);
+    floorTexture.repeat.set(11, 4);
 
     var floor = new THREE.Mesh(
-      new THREE.PlaneGeometry(36, 16),
+      new THREE.PlaneGeometry(43, 16),
       new THREE.MeshStandardMaterial({ map: floorTexture, roughness: 0.3, metalness: 0.05 })
     );
     floor.rotation.x = -Math.PI / 2;
-    floor.position.x = -6;
+    floor.position.x = -9.5;
     scene.add(floor);
 
     function generateMarbleTexture() {
@@ -1244,19 +1264,19 @@
     }
     var plasterTex = new THREE.CanvasTexture(plasterCanvas);
     plasterTex.wrapS = plasterTex.wrapT = THREE.RepeatWrapping;
-    var longWallTex = plasterTex.clone(); longWallTex.repeat.set(12, 3); longWallTex.needsUpdate = true;
+    var longWallTex = plasterTex.clone(); longWallTex.repeat.set(14, 3); longWallTex.needsUpdate = true;
     var shortWallTex = plasterTex.clone(); shortWallTex.repeat.set(5, 3); shortWallTex.needsUpdate = true;
     var marbleMatLong = new THREE.MeshStandardMaterial({ map: longWallTex, roughness: 0.92, metalness: 0 });
     var marbleMatShort = new THREE.MeshStandardMaterial({ map: shortWallTex, roughness: 0.92, metalness: 0 });
 
     // NORTH WALL
-    var northMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, wallHeight), marbleMatLong);
-    northMesh.position.set(-6, wallHeight/2, -8);
+    var northMesh = new THREE.Mesh(new THREE.PlaneGeometry(43, wallHeight), marbleMatLong);
+    northMesh.position.set(-9.5, wallHeight/2, -8);
     scene.add(northMesh);
 
     // SOUTH WALL
-    var southMesh = new THREE.Mesh(new THREE.PlaneGeometry(36, wallHeight), marbleMatLong);
-    southMesh.position.set(-6, wallHeight/2, 8);
+    var southMesh = new THREE.Mesh(new THREE.PlaneGeometry(43, wallHeight), marbleMatLong);
+    southMesh.position.set(-9.5, wallHeight/2, 8);
     southMesh.rotation.y = Math.PI;
     scene.add(southMesh);
     
@@ -1268,12 +1288,12 @@
 
     // WEST WALL (Entrance Door Wall)
     var westWall = new THREE.Mesh(new THREE.PlaneGeometry(16, wallHeight), marbleMatShort);
-    westWall.position.set(-24, wallHeight / 2, 0);
+    westWall.position.set(-31, wallHeight / 2, 0);
     westWall.rotation.y = Math.PI / 2;
     scene.add(westWall);
 
-    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(36, 16), new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85 }));
-    ceiling.position.set(-6, wallHeight, 0);
+    var ceiling = new THREE.Mesh(new THREE.PlaneGeometry(43, 16), new THREE.MeshStandardMaterial({ color: 0xd9d6ce, roughness: 0.85 }));
+    ceiling.position.set(-9.5, wallHeight, 0);
 
     // ---- snowfall drifting through the hall ----
     var SNOWFALL = true;   // false switches the snow off
@@ -1286,7 +1306,7 @@
       fx.fillStyle = fg; fx.fillRect(0, 0, 32, 32);
       snowArr = new Float32Array(SNOW_N * 3); snowSpeed = new Float32Array(SNOW_N);
       for (var si = 0; si < SNOW_N; si++) {
-        snowArr[si * 3] = -23.5 + Math.random() * 35; snowArr[si * 3 + 1] = Math.random() * wallHeight; snowArr[si * 3 + 2] = -7.6 + Math.random() * 15.2;
+        snowArr[si * 3] = -30.5 + Math.random() * 42; snowArr[si * 3 + 1] = Math.random() * wallHeight; snowArr[si * 3 + 2] = -7.6 + Math.random() * 15.2;
         snowSpeed[si] = 0.35 + Math.random() * 0.55;
       }
       var snowGeo = new THREE.BufferGeometry();
@@ -1303,7 +1323,7 @@
         snowArr[o + 1] -= snowSpeed[k] * dt;
         snowArr[o] += Math.sin(snowT * 0.7 + k) * 0.12 * dt;
         snowArr[o + 2] += Math.cos(snowT * 0.5 + k * 1.7) * 0.1 * dt;
-        if (snowArr[o + 1] < 0) { snowArr[o + 1] = wallHeight; snowArr[o] = -23.5 + Math.random() * 35; snowArr[o + 2] = -7.6 + Math.random() * 15.2; }
+        if (snowArr[o + 1] < 0) { snowArr[o + 1] = wallHeight; snowArr[o] = -30.5 + Math.random() * 42; snowArr[o + 2] = -7.6 + Math.random() * 15.2; }
       }
       snow.geometry.attributes.position.needsUpdate = true;
     }
@@ -1497,15 +1517,28 @@
     addBox(0.15, 0.12, 4.5, -22.1, wallHeight - 0.06, 0, stoneMat);
     addBox(0.08, 0.1, 4.4, -18.7, wallHeight - 0.06, 0, stoneMat);
     addBox(0.08, 0.1, 4.4, -15.3, wallHeight - 0.06, 0, stoneMat);
+    // and a third one over the back of the hall
+    var skylight3 = new THREE.Mesh(new THREE.PlaneGeometry(8, 4.4), new THREE.MeshBasicMaterial({ color: 0xf2f6ff }));
+    skylight3.position.set(-26.5, wallHeight - 0.02, 0);
+    skylight3.rotation.x = Math.PI / 2;
+    scene.add(skylight3);
+    var skyLight3 = new THREE.SpotLight(0xdfe9ff, 1.1, 30, Math.PI / 2.4, 0.9, 1);
+    skyLight3.position.set(-26.5, wallHeight - 0.4, 0);
+    skyLight3.target.position.set(-26.5, 0, 0);
+    scene.add(skyLight3); scene.add(skyLight3.target);
+    addBox(8.3, 0.12, 0.15, -26.5, wallHeight - 0.06, 2.25, stoneMat);
+    addBox(8.3, 0.12, 0.15, -26.5, wallHeight - 0.06, -2.25, stoneMat);
+    addBox(0.15, 0.12, 4.5, -22.5, wallHeight - 0.06, 0, stoneMat);
+    addBox(0.15, 0.12, 4.5, -30.5, wallHeight - 0.06, 0, stoneMat);
     // baseboards and stone cornice
-    addBox(36, 0.35, 0.08, -6, 0.175, -7.96, darkTrimMat);
-    addBox(36, 0.35, 0.08, -6, 0.175, 7.96, darkTrimMat);
+    addBox(43, 0.35, 0.08, -9.5, 0.175, -7.96, darkTrimMat);
+    addBox(43, 0.35, 0.08, -9.5, 0.175, 7.96, darkTrimMat);
     addBox(0.08, 0.35, 16, 11.96, 0.175, 0, darkTrimMat);
-    addBox(0.08, 0.35, 16, -23.96, 0.175, 0, darkTrimMat);
-    addBox(36, 0.4, 0.2, -6, wallHeight - 0.2, -7.9, stoneMat);
-    addBox(36, 0.4, 0.2, -6, wallHeight - 0.2, 7.9, stoneMat);
+    addBox(0.08, 0.35, 16, -30.96, 0.175, 0, darkTrimMat);
+    addBox(43, 0.4, 0.2, -9.5, wallHeight - 0.2, -7.9, stoneMat);
+    addBox(43, 0.4, 0.2, -9.5, wallHeight - 0.2, 7.9, stoneMat);
     addBox(0.2, 0.4, 16, 11.9, wallHeight - 0.2, 0, stoneMat);
-    addBox(0.2, 0.4, 16, -23.9, wallHeight - 0.2, 0, stoneMat);
+    addBox(0.2, 0.4, 16, -30.9, wallHeight - 0.2, 0, stoneMat);
 
     function makeBench(x, z, rotY) {
       var g = new THREE.Group();
@@ -1520,7 +1553,7 @@
       var colMat = new THREE.MeshStandardMaterial({ map: marbleTex, roughness: 0.3, metalness: 0.05 });
       var colGeom = new THREE.CylinderGeometry(0.5, 0.6, wallHeight, 16);
       
-      var xPositions = [-18, -12, -6, 0, 6];
+      var xPositions = [-24, -18, -12, -6, 0, 6];
       var zPositions = [-3.5, 3.5];
 
       for (var i = 0; i < xPositions.length; i++) {
@@ -1556,7 +1589,7 @@
         new THREE.PlaneGeometry(3.6, 4.5),
         new THREE.MeshBasicMaterial({ map: waTex, transparent: true, toneMapped: false })
       );
-      waIcon.position.set(-23.97, 3.5, 0);
+      waIcon.position.set(-30.97, 3.5, 0);
       waIcon.rotation.y = Math.PI / 2;   // face into the gallery
       waIcon.userData = { id: 'door_whatsapp', title: 'Join our art community', link: WHATSAPP_LINK, hint: 'Join our art community' };
       scene.add(waIcon);
@@ -1587,7 +1620,8 @@
       { src: './audio/music-2.mp3', title: 'Carol', artist: 'Osika' },
       { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' },
       { src: './audio/music-4.wav', title: 'NO.9', artist: 'Sett Piece' },
-      { src: './audio/music-5.mpeg', title: 'Wanna Live', artist: 'Harisjustserved' }
+      { src: './audio/music-5.mpeg', title: 'Wanna Live', artist: 'Harisjustserved' },
+      { src: './audio/music-6.mp4', title: 'Go Crazy', artist: 'Omazz X Kd' }
     ];
     // Music: every song plays. Set LIMIT_MUSIC to true to play only Deerichi + Sett Piece, then show a "more music in the main event" popup.
     var LIMIT_MUSIC = false;
@@ -1840,9 +1874,9 @@
 
     // Aka (left half) and Monty (right half): each is 1 on top, 2 side by side under
     activeArtist = 'Aka';
-    createArtwork('east_tl', 11.95, 5.5, -3.9, -Math.PI / 2, 3.4, 3.6, 'UNTITLED 7', '', './images/aka-01.jpg', '');
-    createArtwork('east_ml', 11.95, 1.9, -5.65, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 8', '', './images/aka-02.jpg', '');
-    createArtwork('east_bl', 11.95, 1.9, -2.15, -Math.PI / 2, 3.0, 2.2, 'UNTITLED 9', '', './images/aka-03.jpg', '');
+    createArtwork('east_tl', 11.95, 5.5, -3.9, -Math.PI / 2, 3.4, 3.6, 'The Encounter', '', './images/aka-01.jpg', '');
+    createArtwork('east_ml', 11.95, 1.9, -5.65, -Math.PI / 2, 3.0, 2.2, 'Metamorphosis', '', './images/aka-02.jpg', '');
+    createArtwork('east_bl', 11.95, 1.9, -2.15, -Math.PI / 2, 3.0, 2.2, 'Death', '', './images/aka-03.jpg', '');
     activeArtist = 'Monty';
     createArtwork('east_tr', 11.95, 5.5, 3.9, -Math.PI / 2, 3.4, 3.6, 'Imohag', '', './images/monty-01.PNG', '');
     createArtwork('east_mr', 11.95, 1.9, 2.15, -Math.PI / 2, 3.0, 2.2, 'Ovarum Superum', '', './images/monty-02.PNG', '');
@@ -1868,8 +1902,8 @@
     createArtwork('south_5', 5.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'A Party in My Mind', '', './images/wope-02.jpeg', '');
     createArtwork('south_6', 2.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Bee Mee See Mee', '', './images/wope-03.jpeg', '');
 
-    // --- the longer part of the hall (x from -12 to -24): Otb4lyfe on the north wall, Buba and WrongFestus on the south wall ---
-    // free slots for later: north x = -21.4, south x = -21.4 (and -14.4 / -17.9 if a piece is moved)
+    // --- the longer part of the hall (x from -12 to -31): Otb4lyfe on the north wall, Buba and WrongFestus on the south wall ---
+    // free slots for later: north x = -28.4, south x = -24.9 and -28.4 (3.5 m apart)
     activeArtist = 'Otb4lyfe';
     createArtwork('north_7', -17.9, 2.6, -7.95, 0, 3.0, 3.2, 'The Fallen Angel', '', './images/otb-01.jpeg', '');
     createArtwork('north_8', -14.4, 2.6, -7.95, 0, 3.0, 3.2, 'Revenge in Blood', '', './images/otb-02.jpeg', '');
@@ -1877,6 +1911,12 @@
     createArtwork('south_7', -14.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Buba on Skates', 'Digital illustration, 2026', './images/buba-01.jpeg', '');
     activeArtist = 'WrongFestus';
     createArtwork('south_8', -17.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'I Want', '', './images/wrongfestus01.PNG', '');
+    activeArtist = 'Mr FNSE';
+    createArtwork('north_9', -21.4, 2.6, -7.95, 0, 3.0, 3.2, 'The Greatest', '', './images/tammy-01.jpeg', '');
+    activeArtist = 'Skii';
+    createArtwork('north_10', -24.9, 2.6, -7.95, 0, 3.0, 3.2, '3 Wives', '', './images/skii-01.jpeg', '');
+    activeArtist = 'Xest';
+    createArtwork('south_9', -21.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'The Devil Talks to Me', '', './images/xest-01.png', '');
 
     // Set initial camera rotation facing directly toward East Wall (RotY = -Math.PI / 2)
     var eulerY = -Math.PI / 2;
@@ -2058,7 +2098,7 @@
       { x: -2.5, z: 4.6, fx: 0, fz: 7.95 },
       { x: 6.5, z: 4.8, fx: 6.5, fz: 7.95 }
     ];
-    var COLUMNS = [[-18, -3.5], [-18, 3.5], [-12, -3.5], [-12, 3.5], [-6, -3.5], [-6, 3.5], [0, -3.5], [0, 3.5], [6, -3.5], [6, 3.5]];
+    var COLUMNS = [[-24, -3.5], [-24, 3.5], [-18, -3.5], [-18, 3.5], [-12, -3.5], [-12, 3.5], [-6, -3.5], [-6, 3.5], [0, -3.5], [0, 3.5], [6, -3.5], [6, 3.5]];
     var BENCHES = [[7.9, -1.75, 8.9, 1.75], [-1.75, 5.15, 1.75, 6.05]];
 
     function resolveObstacles(p) {
@@ -2083,7 +2123,7 @@
           else if (mn === dt) p.z = r[1] - m; else p.z = r[3] + m;
         }
       });
-      p.x = Math.max(-23, Math.min(11, p.x));
+      p.x = Math.max(-30, Math.min(11, p.x));
       p.z = Math.max(-7, Math.min(7, p.z));
     }
 
@@ -2091,7 +2131,7 @@
     var SEATS = [];
     [-1.0, 0, 1.0].forEach(function(z) { SEATS.push({ x: 8.4, z: z, ax: 9.5, az: z, yaw: Math.PI / 2, face: { x: 11.95, z: z }, occ: null }); });
     [-1.0, 0, 1.0].forEach(function(x) { SEATS.push({ x: x, z: 5.6, ax: x, az: 4.7, yaw: Math.PI, face: { x: x, z: -7.95 }, occ: null }); });
-    var playerPos = { x: -22, z: 0 };   // updated every frame with the real viewer's position
+    var playerPos = { x: -29, z: 0 };   // updated every frame with the real viewer's position
 
     function angDiff(a, b) { var d = b - a; return Math.atan2(Math.sin(d), Math.cos(d)); }
     function clampN(x, lo, hi) { return Math.max(lo, Math.min(hi, x)); }
@@ -2114,14 +2154,15 @@
         prev = id;
       });
     }
-    route([[-22, -5.5], [-19, -5.5], [-15, -5.5], [-10, -5.5], [-7, -5.5], [-3, -5.5], [0, -5.5], [3, -5.5], [7, -5.5], [10, -5.5]]);   // north aisle
-    route([[-22, 0], [-19, 0], [-15, 0], [-10, 0]]);
+    route([[-29, -5.5], [-26, -5.5], [-21, -5.5], [-19, -5.5], [-15, -5.5], [-10, -5.5], [-7, -5.5], [-3, -5.5], [0, -5.5], [3, -5.5], [7, -5.5], [10, -5.5]]);   // north aisle
+    route([[-29, 0], [-26, 0], [-21, 0], [-15, 0], [-10, 0]]);
     route([[-3, 0], [0, 0], [3, 0], [6, 0], [7, 0]]);
     route([[-10, 0], [-8.5, 2.2], [-6, 2.2], [-3.5, 2.2], [-3, 0]]);       // around the centrepiece
     route([[-10, 0], [-8.5, -2.2], [-6, -2.2], [-3.5, -2.2], [-3, 0]]);                                  // middle aisle
-    route([[-22, 5], [-19, 5], [-15, 5], [-10, 5], [-6, 5], [-3, 5]]);                                                                  // south aisle, left of the bench
+    route([[-29, 5], [-26, 5], [-21, 5], [-15, 5], [-10, 5], [-6, 5], [-3, 5]]);                                                                  // south aisle, left of the bench
     route([[3, 5], [6, 5], [10, 5]]);                                                                                                   // south aisle, right of the bench
-    route([[-22, -5.5], [-22, 0], [-22, 5]]);                                                                                           // back wall
+    route([[-29, -5.5], [-29, 0], [-29, 5]]);
+    route([[-21, -5.5], [-21, 0], [-21, 5]]);   // between the columns                                                                                           // back wall
     route([[-15, -5.5], [-15, 0], [-15, 5]]);                                                                                           // between the columns
     route([[-10, -5.5], [-10, 0], [-10, 5]]);
     route([[-3, -5.5], [-3, 0], [-3, 5]]);
@@ -2133,7 +2174,7 @@
       if (n.x === 7 && n.z === 0) return { x: 11.95, z: 0 };
       if (n.z <= -5) return { x: n.x, z: -7.95 };
       if (n.z >= 5) return { x: n.x, z: 7.95 };
-      if (n.x <= -22) return { x: -23.95, z: n.z };
+      if (n.x <= -29) return { x: -30.95, z: n.z };
       if (n.x >= 10) return { x: 11.95, z: n.z };
       return null;
     }
@@ -2554,7 +2595,7 @@
 
     if (DEMO_VISITORS) {
       var NPC_COLORS = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
-      var spawnIds = NODES.map(function(n, i) { return i; }).filter(function(i) { return Math.hypot(NODES[i].x + 22, NODES[i].z) > 2.5; });
+      var spawnIds = NODES.map(function(n, i) { return i; }).filter(function(i) { return Math.hypot(NODES[i].x + 29, NODES[i].z) > 2.5; });
       spawnIds.sort(function() { return Math.random() - 0.5; });
       for (var q = 0; q < Math.min(IS_MOBILE ? 8 : 14, spawnIds.length); q++) {
         makeMannequin(pickBotName(), NPC_COLORS[q % NPC_COLORS.length], NODES[spawnIds[q]].x, NODES[spawnIds[q]].z);
@@ -2617,7 +2658,7 @@
         v.yaw = +m.y || 0; v.g.rotation.y = v.yaw;
         remotes[m.id] = v;
       }
-      v.net.x = clampN(+m.x || 0, -23.5, 11.5); v.net.z = clampN(+m.z || 0, -7.5, 7.5); v.net.yaw = +m.y || 0; v.net.sit = m.q ? 1 : 0;
+      v.net.x = clampN(+m.x || 0, -30.5, 11.5); v.net.z = clampN(+m.z || 0, -7.5, 7.5); v.net.yaw = +m.y || 0; v.net.sit = m.q ? 1 : 0;
       v.seen = performance.now();
     }
     var NPC_COLORS_NET = [0x7F77DD, 0xD85A30, 0x1D9E75, 0xBA7517, 0x378ADD, 0xC0457A, 0x6B9E3A, 0xD4A017];
@@ -2690,7 +2731,7 @@
           camera.position.addScaledVector(forwardVec, f * speed);
           camera.position.addScaledVector(rightVec, r * speed);
 
-          camera.position.x = Math.max(-23.3, Math.min(11.3, camera.position.x));
+          camera.position.x = Math.max(-30.3, Math.min(11.3, camera.position.x));
           camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
           var cdx = camera.position.x - CENTERPIECE.x, cdz = camera.position.z - CENTERPIECE.z, cdd = Math.hypot(cdx, cdz);
           if (cdd < 1.55) {   // keep clear of the plinth
