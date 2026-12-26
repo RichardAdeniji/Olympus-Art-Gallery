@@ -1621,7 +1621,7 @@
       { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' },
       { src: './audio/music-4.wav', title: 'NO.9', artist: 'Sett Piece' },
       { src: './audio/music-5.mpeg', title: 'Wanna Live', artist: 'Harisjustserved' },
-      { src: './audio/music-6.mp4', title: 'Go Crazy', artist: 'Omazz X Kd' }
+      { src: './audio/music-6.mp3', title: 'Tension', artist: 'Omazz' }
     ];
     // Music: every song plays. Set LIMIT_MUSIC to true to play only Deerichi + Sett Piece, then show a "more music in the main event" popup.
     var LIMIT_MUSIC = false;
@@ -1754,15 +1754,14 @@
     // top and middle frames of a stack have no plaque (it would sit on the frame below)
     // ---- email gate for the exclusive screening (only active while EXCLUSIVE_SCREENING is true) ----
     // The invited emails are stored as SHA-256 fingerprints, not as readable addresses.
+    var WHITELIST_ON = true;   // false lets everyone in without the email check
     var GATE_ALLOWED = [
-      'b5659f796feaf85e68fb1bf2c0c9fa4f04332b972660b7124b11631866debd0c',
-      'af2d701627b3ada31095ddeca9d4e62ad452f18787e6427cc6e54e8c89f6aa0a',
       'a1a86c887ff971f945124bdb6b2e6fd4a5a7b8ab84379d70f36c33e9e837d5be',
-      '03aaa154ec76566d78f6d6587ab7995b69e7df36bbd4e411982673567b6fefc7',
-      '521cc6a63dc1755fbc73f14eeb2ff52820e814fe1131817cdabd45b729d93de0'
+      'af2d701627b3ada31095ddeca9d4e62ad452f18787e6427cc6e54e8c89f6aa0a',
+      '03aaa154ec76566d78f6d6587ab7995b69e7df36bbd4e411982673567b6fefc7'
     ];
     (function initGate() {
-      if (!EXCLUSIVE_SCREENING) return;
+      if (!WHITELIST_ON) return;
       try { if (sessionStorage.getItem('olympus-granted') === '1') return; } catch (e) {}
       var gate = document.getElementById('gate-step'), dev = document.getElementById('door-step'), ov = document.getElementById('overlay');
       var input = document.getElementById('gate-email'), msg = document.getElementById('gate-msg');
@@ -2161,7 +2160,7 @@
     route([[-10, 0], [-8.5, -2.2], [-6, -2.2], [-3.5, -2.2], [-3, 0]]);                                  // middle aisle
     route([[-29, 5], [-26, 5], [-21, 5], [-15, 5], [-10, 5], [-6, 5], [-3, 5]]);                                                                  // south aisle, left of the bench
     route([[3, 5], [6, 5], [10, 5]]);                                                                                                   // south aisle, right of the bench
-    route([[-29, -5.5], [-29, 0], [-29, 5]]);
+    route([[-29, -5.5], [-29, 0], [-29, 5]]);   // back wall
     route([[-21, -5.5], [-21, 0], [-21, 5]]);   // between the columns                                                                                           // back wall
     route([[-15, -5.5], [-15, 0], [-15, 5]]);                                                                                           // between the columns
     route([[-10, -5.5], [-10, 0], [-10, 5]]);
@@ -2749,7 +2748,7 @@
           currentLookAtTarget = hit.userData;
           if (hit.userData.link) hintText.textContent = isMobileMode ? hit.userData.hint : 'Press [ I ] to ' + hit.userData.hint;
           else hintText.textContent = isMobileMode ? 'Artwork in view' : 'Press [ I ] to Inspect Artwork';
-          inspectActionBtn.textContent = hit.userData.link ? 'Join' : 'Inspect';
+          inspectActionBtn.textContent = hit.userData.btn || (hit.userData.link ? 'Open' : 'Inspect');
           promptHint.classList.add('visible');
 
           if (currentTargetId !== hit.userData.id) {
