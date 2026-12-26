@@ -1307,6 +1307,155 @@
       }
       snow.geometry.attributes.position.needsUpdate = true;
     }
+
+    // ---- centrepiece: a gold knot hovering over a marble plinth, ringed by orbiting bands of light ----
+    var CENTERPIECE = { x: -6, z: 0 };
+    var cpGroup = new THREE.Group();
+    cpGroup.position.set(CENTERPIECE.x, 0, CENTERPIECE.z);
+    scene.add(cpGroup);
+    var cpMarble = new THREE.MeshStandardMaterial({ color: 0xe9e5dc, roughness: 0.35, metalness: 0.05 });
+    var cpGold = new THREE.MeshPhongMaterial({ color: 0xd4a62a, specular: 0xfff0b8, shininess: 110, emissive: 0x3a2802 });
+    // plinth: two steps, a lettered drum and a cap
+    var cpStep1 = new THREE.Mesh(new THREE.CylinderGeometry(1.3, 1.35, 0.18, 48), cpMarble); cpStep1.position.y = 0.09; cpGroup.add(cpStep1);
+    var cpStep2 = new THREE.Mesh(new THREE.CylinderGeometry(1.05, 1.1, 0.2, 48), cpMarble); cpStep2.position.y = 0.28; cpGroup.add(cpStep2);
+    var cpBandCanvas = document.createElement('canvas'); cpBandCanvas.width = 2048; cpBandCanvas.height = 256;
+    (function() {
+      var bx = cpBandCanvas.getContext('2d');
+      bx.fillStyle = '#14161b'; bx.fillRect(0, 0, 2048, 256);
+      var unit = 'OLYMPUS  \u2022  VIRTUAL ART EXHIBITION  \u2022  2026  \u2022  ';
+      var bf = 100; bx.font = 'bold ' + bf + 'px Georgia, serif';
+      while (bx.measureText(unit + unit).width > 1990 && bf > 20) { bf -= 2; bx.font = 'bold ' + bf + 'px Georgia, serif'; }
+      bx.fillStyle = '#d9b45a'; bx.textBaseline = 'middle'; bx.textAlign = 'left';
+      bx.fillText(unit + unit, 24, 134);
+    })();
+    var cpBandTex = new THREE.CanvasTexture(cpBandCanvas);
+    cpBandTex.anisotropy = 4;
+    var cpDrum = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.66, 0.9, 64), new THREE.MeshStandardMaterial({ map: cpBandTex, roughness: 0.5, metalness: 0.2 }));
+    cpDrum.position.y = 0.83; cpGroup.add(cpDrum);
+    var cpCap = new THREE.Mesh(new THREE.CylinderGeometry(0.82, 0.78, 0.1, 48), cpMarble); cpCap.position.y = 1.33; cpGroup.add(cpCap);
+    var cpCapRing = new THREE.Mesh(new THREE.TorusGeometry(0.8, 0.02, 8, 64), cpGold); cpCapRing.rotation.x = Math.PI / 2; cpCapRing.position.y = 1.38; cpGroup.add(cpCapRing);
+    // the sculpture itself
+    var cpSculpt = new THREE.Group(); cpSculpt.position.y = 2.75; cpGroup.add(cpSculpt);
+    var cpKnot = new THREE.Mesh(new THREE.TorusKnotGeometry(0.62, 0.17, IS_MOBILE ? 90 : 150, 14, 2, 3), cpGold); cpSculpt.add(cpKnot);
+    var cpRing1 = new THREE.Mesh(new THREE.TorusGeometry(1.15, 0.016, 8, 96), cpGold); cpSculpt.add(cpRing1);
+    var cpRing2 = new THREE.Mesh(new THREE.TorusGeometry(1.42, 0.014, 8, 96), cpGold); cpRing2.rotation.x = 1.1; cpSculpt.add(cpRing2);
+    var cpRing3 = new THREE.Mesh(new THREE.TorusGeometry(1.7, 0.012, 8, 96), new THREE.MeshBasicMaterial({ color: 0xfff1c2 })); cpRing3.rotation.set(0.5, 0, 0.9); cpSculpt.add(cpRing3);
+    var cpGlowC = document.createElement('canvas'); cpGlowC.width = cpGlowC.height = 64;
+    (function() {
+      var gx = cpGlowC.getContext('2d'), gg = gx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      gg.addColorStop(0, 'rgba(255,238,180,1)'); gg.addColorStop(0.35, 'rgba(255,214,120,0.5)'); gg.addColorStop(1, 'rgba(255,200,90,0)');
+      gx.fillStyle = gg; gx.fillRect(0, 0, 64, 64);
+    })();
+    var cpGlowTex = new THREE.CanvasTexture(cpGlowC);
+    var cpGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: cpGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    cpGlow.scale.set(2.2, 2.2, 1); cpSculpt.add(cpGlow);
+    // glowing ring on the floor
+    var cpFloorRing = new THREE.Mesh(new THREE.RingGeometry(1.45, 1.8, 64), new THREE.MeshBasicMaterial({ color: 0xffd36e, transparent: true, opacity: 0.35, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide }));
+    cpFloorRing.rotation.x = -Math.PI / 2; cpFloorRing.position.y = 0.025; cpGroup.add(cpFloorRing);
+    // drifting gold sparkles
+    var cpSparkGroup = new THREE.Group(); cpGroup.add(cpSparkGroup);
+    (function() {
+      var n = IS_MOBILE ? 40 : 90, arr = new Float32Array(n * 3);
+      for (var i = 0; i < n; i++) {
+        var a = Math.random() * Math.PI * 2, r = 0.9 + Math.random() * 1.5;
+        arr[i * 3] = Math.cos(a) * r; arr[i * 3 + 1] = 1.5 + Math.random() * 2.6; arr[i * 3 + 2] = Math.sin(a) * r;
+      }
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(arr, 3));
+      cpSparkGroup.add(new THREE.Points(g, new THREE.PointsMaterial({ map: cpGlowTex, color: 0xffe3a0, size: 0.14, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false })));
+    })();
+    // ---- Christmas tree: it stands in the lettered pot where the gold sculpture was (the sculpture is hidden, not deleted) ----
+    cpSculpt.visible = false;
+    var xmas = new THREE.Group(); xmas.position.y = 1.38; cpGroup.add(xmas);
+    var treeSpin = new THREE.Group(); xmas.add(treeSpin);
+    var leafA = new THREE.MeshLambertMaterial({ color: 0x1d6a34, emissive: 0x06220f }), leafB = new THREE.MeshLambertMaterial({ color: 0x2a8441, emissive: 0x06220f });
+    var trunkMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.17, 0.8, 10), new THREE.MeshLambertMaterial({ color: 0x5a3a20 }));
+    trunkMesh.position.y = 0.4; treeSpin.add(trunkMesh);
+    var TIERS = [ { R: 1.45, H: 1.35, y: 0.5 }, { R: 1.2, H: 1.25, y: 1.2 }, { R: 0.96, H: 1.15, y: 1.9 }, { R: 0.73, H: 1.05, y: 2.55 }, { R: 0.5, H: 0.95, y: 3.15 } ];
+    TIERS.forEach(function(t, i) {
+      var cone = new THREE.Mesh(new THREE.ConeGeometry(t.R, t.H, 30, 1), i % 2 ? leafB : leafA);
+      cone.position.y = t.y + t.H / 2; treeSpin.add(cone);
+    });
+    // star on top
+    var starShape = new THREE.Shape();
+    for (var si2 = 0; si2 < 10; si2++) {
+      var sr = si2 % 2 === 0 ? 0.24 : 0.105, sa = si2 * Math.PI / 5 + Math.PI / 2;
+      if (si2 === 0) starShape.moveTo(Math.cos(sa) * sr, Math.sin(sa) * sr); else starShape.lineTo(Math.cos(sa) * sr, Math.sin(sa) * sr);
+    }
+    starShape.closePath();
+    var starGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.015, bevelSize: 0.015, bevelSegments: 1 });
+    starGeo.translate(0, 0, -0.03);
+    var starMesh = new THREE.Mesh(starGeo, new THREE.MeshBasicMaterial({ color: 0xffd75a }));
+    starMesh.position.y = 4.2; treeSpin.add(starMesh);
+    var starGlow = new THREE.Sprite(new THREE.SpriteMaterial({ map: cpGlowTex, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false }));
+    starGlow.scale.set(1.5, 1.5, 1); starGlow.position.y = 4.2; treeSpin.add(starGlow);
+    // baubles
+    var baubleGeo = new THREE.SphereGeometry(0.07, 12, 10);
+    var baubleMats = [0xd8232a, 0xe0b43a, 0x2b6cd8, 0xdedede].map(function(c) { return new THREE.MeshPhongMaterial({ color: c, shininess: 120, specular: 0xffffff }); });
+    TIERS.forEach(function(t, i) {
+      var n = IS_MOBILE ? 5 : 8 - i;
+      for (var b = 0; b < n; b++) {
+        var a = Math.random() * Math.PI * 2, f = 0.12 + Math.random() * 0.5, r = t.R * (1 - f) + 0.04;
+        var m = new THREE.Mesh(baubleGeo, baubleMats[(i + b) % 4]);
+        m.scale.setScalar(0.8 + Math.random() * 0.6);
+        m.position.set(Math.cos(a) * r, t.y + f * t.H, Math.sin(a) * r);
+        treeSpin.add(m);
+      }
+    });
+    // string lights: four colours that twinkle in turns
+    var treeLightGroups = [];
+    [0xff4040, 0xffd24a, 0x4aa8ff, 0x6dff8f].forEach(function(col, gi) {
+      var pts = [], per = IS_MOBILE ? 14 : 30;
+      for (var q = 0; q < per; q++) {
+        var t = TIERS[Math.floor(Math.random() * TIERS.length)];
+        var a = Math.random() * Math.PI * 2, f = 0.08 + Math.random() * 0.75, r = t.R * (1 - f) + 0.05;
+        pts.push(Math.cos(a) * r, t.y + f * t.H, Math.sin(a) * r);
+      }
+      var g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pts, 3));
+      var mat = new THREE.PointsMaterial({ map: cpGlowTex, color: col, size: 0.2, transparent: true, opacity: 0.9, blending: THREE.AdditiveBlending, depthWrite: false });
+      treeSpin.add(new THREE.Points(g, mat));
+      treeLightGroups.push({ mat: mat, phase: gi * 1.6 });
+    });
+    // presents around the pot
+    (function() {
+      var cols = [0xc8102e, 0x1f7a3a, 0x2b6cd8, 0xe0b43a, 0x8e44ad, 0xe67e22], gold = new THREE.MeshPhongMaterial({ color: 0xd4a62a, shininess: 90 });
+      for (var k = 0; k < 6; k++) {
+        var a = k * Math.PI / 3 + 0.3, w = 0.24 + (k % 3) * 0.05, h = 0.2 + ((k + 1) % 3) * 0.06;
+        var bx = new THREE.Group();
+        var box = new THREE.Mesh(new THREE.BoxGeometry(w, h, w), new THREE.MeshLambertMaterial({ color: cols[k] })); box.position.y = h / 2; bx.add(box);
+        var r1 = new THREE.Mesh(new THREE.BoxGeometry(w + 0.01, h + 0.01, 0.035), gold); r1.position.y = h / 2; bx.add(r1);
+        var r2 = new THREE.Mesh(new THREE.BoxGeometry(0.035, h + 0.01, w + 0.01), gold); r2.position.y = h / 2; bx.add(r2);
+        bx.position.set(Math.cos(a) * 0.86, 0.38, Math.sin(a) * 0.86); bx.rotation.y = -a + 0.4;
+        cpGroup.add(bx);
+      }
+    })();
+    function updateTree(t, dt) {
+      treeSpin.rotation.y += dt * 0.22;
+      for (var li = 0; li < treeLightGroups.length; li++) {
+        treeLightGroups[li].mat.opacity = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(t * 2.4 + treeLightGroups[li].phase));
+      }
+      starGlow.material.opacity = 0.7 + 0.3 * Math.sin(t * 3);
+    }
+    if (!IS_MOBILE) {   // phones skip the extra lights
+      var cpSpot = new THREE.SpotLight(0xfff0d0, 2.6, 14, 0.6, 0.5, 1);
+      cpSpot.position.set(CENTERPIECE.x + 0.01, wallHeight - 0.5, CENTERPIECE.z);
+      cpSpot.target.position.set(CENTERPIECE.x, 3.2, CENTERPIECE.z);
+      scene.add(cpSpot); scene.add(cpSpot.target);
+      var cpPoint = new THREE.PointLight(0xffd88a, 0.9, 7);
+      cpPoint.position.set(CENTERPIECE.x, 2.75, CENTERPIECE.z);
+      scene.add(cpPoint);
+    }
+    var cpT = 0;
+    function updateCenterpiece(dt) {
+      cpT += dt;
+      updateTree(cpT, dt);
+      cpKnot.rotation.y += dt * 0.5; cpKnot.rotation.x += dt * 0.22;
+      cpSculpt.position.y = 2.75 + Math.sin(cpT * 0.9) * 0.08;
+      cpRing1.rotation.x += dt * 0.6; cpRing1.rotation.y += dt * 0.2;
+      cpRing2.rotation.y += dt * 0.45; cpRing2.rotation.z += dt * 0.25;
+      cpRing3.rotation.x -= dt * 0.3; cpRing3.rotation.z += dt * 0.35;
+      cpSparkGroup.rotation.y += dt * 0.12;
+      cpGlow.material.opacity = 0.7 + Math.sin(cpT * 2) * 0.15;
+    }
     ceiling.rotation.x = Math.PI / 2;
     scene.add(ceiling);
 
@@ -1920,6 +2069,11 @@
           p.x = c[0] + dx / d * min; p.z = c[1] + dz / d * min;
         }
       });
+      var pdx = p.x - CENTERPIECE.x, pdz = p.z - CENTERPIECE.z, pdd = Math.hypot(pdx, pdz);
+      if (pdd < 1.9) {
+        if (pdd < 0.001) { pdx = 1; pdz = 0; pdd = 1; }
+        p.x = CENTERPIECE.x + pdx / pdd * 1.9; p.z = CENTERPIECE.z + pdz / pdd * 1.9;
+      }
       BENCHES.forEach(function(r) {
         var m = 0.35;
         if (p.x > r[0] - m && p.x < r[2] + m && p.z > r[1] - m && p.z < r[3] + m) {
@@ -1961,7 +2115,10 @@
       });
     }
     route([[-22, -5.5], [-19, -5.5], [-15, -5.5], [-10, -5.5], [-7, -5.5], [-3, -5.5], [0, -5.5], [3, -5.5], [7, -5.5], [10, -5.5]]);   // north aisle
-    route([[-22, 0], [-19, 0], [-15, 0], [-10, 0], [-6, 0], [-3, 0], [0, 0], [3, 0], [6, 0], [7, 0]]);                                  // middle aisle
+    route([[-22, 0], [-19, 0], [-15, 0], [-10, 0]]);
+    route([[-3, 0], [0, 0], [3, 0], [6, 0], [7, 0]]);
+    route([[-10, 0], [-8.5, 2.2], [-6, 2.2], [-3.5, 2.2], [-3, 0]]);       // around the centrepiece
+    route([[-10, 0], [-8.5, -2.2], [-6, -2.2], [-3.5, -2.2], [-3, 0]]);                                  // middle aisle
     route([[-22, 5], [-19, 5], [-15, 5], [-10, 5], [-6, 5], [-3, 5]]);                                                                  // south aisle, left of the bench
     route([[3, 5], [6, 5], [10, 5]]);                                                                                                   // south aisle, right of the bench
     route([[-22, -5.5], [-22, 0], [-22, 5]]);                                                                                           // back wall
@@ -2491,6 +2648,7 @@
       requestAnimationFrame(animate);
       var delta = Math.min(clock.getDelta(), 0.1);
       updateSnow(delta);
+      updateCenterpiece(delta);
 
       if (intro) {   // the walk in through the doors
         intro.t += delta;
@@ -2534,6 +2692,11 @@
 
           camera.position.x = Math.max(-23.3, Math.min(11.3, camera.position.x));
           camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
+          var cdx = camera.position.x - CENTERPIECE.x, cdz = camera.position.z - CENTERPIECE.z, cdd = Math.hypot(cdx, cdz);
+          if (cdd < 1.55) {   // keep clear of the plinth
+            if (cdd < 0.001) { cdx = 1; cdz = 0; cdd = 1; }
+            camera.position.x = CENTERPIECE.x + cdx / cdd * 1.55; camera.position.z = CENTERPIECE.z + cdz / cdd * 1.55;
+          }
           camera.position.y += (1.6 - camera.position.y) * Math.min(1, delta * 6);   // back up to standing height
         }
 
