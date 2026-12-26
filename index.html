@@ -670,6 +670,18 @@
       display: none;
       cursor: pointer;
     }
+
+    #social { display: flex; flex-direction: column; gap: 10px; }
+    #social[hidden] { display: none; }
+    .social-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #like-btn[aria-pressed="true"] { background: #f5f4ef; color: #111; }
+    #social input { background: #1a1a1f; border: 1px solid #3a3a40; border-radius: 4px; color: #f5f4ef; font: 16px inherit; font-family: inherit; padding: 9px 10px; min-width: 0; user-select: text; -webkit-user-select: text; }
+    #com-name { width: 130px; }
+    #com-text { flex: 1 1 180px; }
+    #social-msg { font-size: 0.8rem; color: #b9b5a8; min-height: 1em; }
+    #com-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; touch-action: pan-y; }
+    #com-list li { padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; line-height: 1.5; color: #d8d4c8; overflow-wrap: anywhere; }
+    #com-list b { color: #f5f4ef; margin-right: 8px; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
   <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
@@ -765,6 +777,20 @@
           <p id="inspect-about"></p>
         </div>
 
+      </div>
+
+      <div id="social">
+        <div class="social-row">
+          <button id="like-btn" class="buy-btn secondary" type="button" aria-pressed="false">♡ Like</button>
+          <button id="share-btn" class="buy-btn secondary" type="button">Share</button>
+          <span id="social-msg" role="status"></span>
+        </div>
+        <div class="social-row">
+          <input id="com-name" maxlength="30" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
+          <input id="com-text" maxlength="300" placeholder="Add a comment" aria-label="Comment">
+          <button id="com-post" class="buy-btn" type="button">Post</button>
+        </div>
+        <ul id="com-list"></ul>
       </div>
 
       <div class="audio-player-bar">
@@ -1030,6 +1056,82 @@
       if (w) { try { w.opener = null; } catch (e) {} }
       else { window.location.href = u.toString(); }   // pop-up blocked: continue in this tab
       delForm.hidden = true;
+    });
+
+    // ---- likes, comments, share ----
+    var SHARE_LINK = 'https://olympus-art-gallery.vercel.app/';
+    var $ = function(id) { return document.getElementById(id); };
+    var socialId = null, socialData = null, visitorId;
+    try { visitorId = localStorage.getItem('olympus-visitor'); } catch (e) {}
+    if (!visitorId) {
+      visitorId = 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+      try { localStorage.setItem('olympus-visitor', visitorId); } catch (e) {}
+    }
+    function socialMsg(t) { $('social-msg').textContent = t || ''; }
+    function drawSocial(d) {
+      socialData = d;
+      $('like-btn').setAttribute('aria-pressed', !!(d && d.liked));
+      $('like-btn').textContent = (d && d.liked ? '♥ Liked' : '♡ Like') + (d && d.likes ? ' ' + d.likes : '');
+      $('com-list').textContent = '';
+      ((d && d.comments) || []).forEach(function(c) {
+        var li = document.createElement('li'), b = document.createElement('b');
+        b.textContent = c.n;
+        li.appendChild(b);
+        li.appendChild(document.createTextNode(c.t));   // text only, so comments can't inject HTML
+        $('com-list').appendChild(li);
+      });
+    }
+    function callSocial(body) {
+      var id = socialId;
+      var req = body
+        ? fetch('/api/social', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ id: id, v: visitorId }, body)) })
+        : fetch('/api/social?id=' + id + '&v=' + visitorId);
+      return req.then(function(r) {
+        return r.json().then(function(d) {
+          if (!r.ok) throw new Error(d.error);
+          if (id === socialId) { drawSocial(d); socialMsg(''); }   // ignore replies for a painting already closed
+          return true;
+        });
+      }).catch(function(e) {
+        if (id === socialId) socialMsg(e.name === 'Error' && e.message ? e.message : 'Likes and comments are unavailable right now.');
+        return false;
+      });
+    }
+    function loadSocial(t) {
+      $('social').hidden = !t.imgSrc;
+      socialId = t.id;
+      drawSocial(null);
+      socialMsg('');
+      $('com-text').value = '';
+      if (t.imgSrc) callSocial();
+    }
+    $('like-btn').addEventListener('click', function() {
+      callSocial({ action: 'like', liked: !(socialData && socialData.liked) });
+    });
+    function postComment() {
+      var text = $('com-text').value.trim();
+      if (!text) { socialMsg('Write a comment first.'); return; }
+      $('com-post').disabled = true;
+      callSocial({ action: 'comment', name: $('com-name').value, text: text }).then(function(ok) {
+        $('com-post').disabled = false;
+        if (ok) $('com-text').value = '';
+      });
+    }
+    $('com-post').addEventListener('click', postComment);
+    $('com-text').addEventListener('keydown', function(e) { if (e.key === 'Enter') postComment(); });
+    function copyFallback() {
+      var a = document.createElement('textarea');
+      a.value = SHARE_LINK;
+      document.body.appendChild(a);
+      a.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      a.remove();
+      socialMsg(ok ? 'Link copied' : 'Copy this link: ' + SHARE_LINK);
+    }
+    $('share-btn').addEventListener('click', function() {
+      if (!navigator.clipboard) return copyFallback();
+      navigator.clipboard.writeText(SHARE_LINK).then(function() { socialMsg('Link copied'); }, copyFallback);
     });
 
     var artistLabel = document.getElementById('artist-label');
@@ -1986,6 +2088,7 @@
         inspectTitle.textContent = currentLookAtTarget.title;
         showArtist(currentLookAtTarget.artist);
         showInfo(currentLookAtTarget);
+        loadSocial(currentLookAtTarget);
         document.getElementById('inspect-modal').scrollTop = 0;
         loadInspectImage(currentLookAtTarget.imgSrc);
         document.querySelector('.audio-player-bar').style.display = currentLookAtTarget.audioSrc ? '' : 'none';
