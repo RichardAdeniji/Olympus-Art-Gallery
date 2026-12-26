@@ -31,6 +31,7 @@
 
     /* Top Left Desktop Navigation Overlay */
     #nav-instructions {
+      display: none;
       position: absolute;
       top: 25px;
       left: 25px;
@@ -682,6 +683,13 @@
     #com-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; touch-action: pan-y; }
     #com-list li { padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; line-height: 1.5; color: #d8d4c8; overflow-wrap: anywhere; }
     #com-list b { color: #f5f4ef; margin-right: 8px; }
+
+    .inspect-header { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 100px; min-height: 52px; }
+    .inspect-title { margin: 0; text-align: left; }
+    #buy-toggle { position: fixed; top: 60px; right: 24px; z-index: 5; min-width: 86px; padding: 8px 16px; }
+    #buy-panel { display: flex; flex-direction: column; gap: 10px; }
+    #buy-panel[hidden], #about-block[hidden] { display: none; }
+    #buy-panel .buy-btn.off { opacity: 0.45; cursor: default; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
   <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
@@ -736,18 +744,28 @@
           <span class="artist-tab active" id="artist-label">Artist</span>
           <div class="inspect-socials" id="inspect-socials"></div>
         </div>
-        <div class="inspect-right">
-          <div class="inspect-buy-block">
-            <div class="buy-row">
-              <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital</a>
-              <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
-              <span id="buy-none" class="buy-none">Not available yet</span>
-            </div>
-          </div>
-          <p class="inspect-title" id="inspect-title">PAINTING 1</p>
-        </div>
+        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
+        <div class="inspect-buy-block"><button id="buy-toggle" class="buy-btn" type="button" aria-expanded="false">Buy</button></div>
       </div>
 
+      <div class="inspect-frame">
+        <img id="inspect-img" src="" alt="Artwork View">
+      </div>
+
+      <div class="inspect-info" id="inspect-info">
+        <div class="inspect-about-block" id="about-block">
+          <div class="info-label">About</div>
+          <p id="inspect-about"></p>
+        </div>
+        <div id="buy-panel" hidden>
+          <div class="info-label">Buy this piece</div>
+          <div class="buy-row">
+            <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital copy</a>
+            <button id="buy-physical" class="buy-btn secondary" type="button">Framed physical copy</button>
+          </div>
+          <p class="del-note">The physical copy is framed and delivered to you.</p>
+          <span id="buy-none" class="buy-none"></span>
+        </div>
         <div class="delivery-form" id="delivery-form" hidden>
           <div class="info-label">Delivery details</div>
           <label>Full name
@@ -765,16 +783,6 @@
             <button id="del-cancel" class="del-cancel" type="button">Cancel</button>
           </div>
           <p class="del-note">These details are sent to KRE8 with your order so it can be delivered.</p>
-        </div>
-
-      <div class="inspect-frame">
-        <img id="inspect-img" src="" alt="Artwork View">
-      </div>
-
-      <div class="inspect-info" id="inspect-info">
-        <div class="inspect-about-block">
-          <div class="info-label">About</div>
-          <p id="inspect-about"></p>
         </div>
 
       </div>
@@ -1014,15 +1022,29 @@
       aboutEl.textContent = info.about || 'Details coming soon.';
       aboutEl.classList.toggle('muted', !info.about);
       var hasD = validLink(info.digital), hasP = validLink(info.physical);
-      buyDigital.style.display = hasD ? '' : 'none';
-      if (hasD) {
-        buyDigital.href = info.digital;
-        buyDigital.textContent = 'Digital' + (info.digitalPrice ? ' · ' + info.digitalPrice : '');
-      }
-      buyPhysical.style.display = hasP ? '' : 'none';
-      if (hasP) buyPhysical.textContent = 'Physical' + (info.physicalPrice ? ' · ' + info.physicalPrice : '');
-      buyNone.style.display = (hasD || hasP) ? 'none' : '';
+      if (hasD) buyDigital.href = info.digital; else buyDigital.removeAttribute('href');
+      buyDigital.textContent = 'Digital copy' + (hasD && info.digitalPrice ? ' · ' + info.digitalPrice : '');
+      buyPhysical.textContent = 'Framed physical copy' + (hasP && info.physicalPrice ? ' · ' + info.physicalPrice : '');
+      buyDigital.classList.toggle('off', !hasD);
+      buyPhysical.classList.toggle('off', !hasP);
+      buyPhysical.disabled = !hasP;
+      buyNone.textContent = hasD && hasP ? '' : (hasD || hasP ? 'The greyed-out option isn’t available yet.' : 'Ordering isn’t open for this piece yet.');
+      showBuy(false);
     }
+
+    function showBuy(open) {
+      var toggle = document.getElementById('buy-toggle');
+      document.getElementById('buy-panel').hidden = !open;
+      document.getElementById('about-block').hidden = open;
+      if (!open) delForm.hidden = true;
+      toggle.textContent = open ? 'About' : 'Buy';
+      toggle.setAttribute('aria-expanded', open);
+    }
+    document.getElementById('buy-toggle').addEventListener('click', function() {
+      var open = document.getElementById('buy-panel').hidden;
+      showBuy(open);
+      if (open) infoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    });
 
     // Physical purchase: collect delivery details, then continue to the KRE8 page with them attached
     buyPhysical.addEventListener('click', function() {
