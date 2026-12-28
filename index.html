@@ -31,7 +31,6 @@
 
     /* Top Left Desktop Navigation Overlay */
     #nav-instructions {
-      display: none;
       position: absolute;
       top: 25px;
       left: 25px;
@@ -112,7 +111,7 @@
       background: linear-gradient(90deg, #2a190d 0%, #4a2f1a 35%, #5b3a20 50%, #3d2615 80%, #24150b 100%);
       box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.65);
       backface-visibility: hidden; z-index: 1;
-      transition: transform 1.1s cubic-bezier(.55, .05, .25, 1), opacity 0.4s ease 0.8s;
+      transition: transform 2.1s cubic-bezier(.55, .05, .25, 1), opacity 0.7s ease 1.6s;
     }
     .door::before {
       content: ''; position: absolute; inset: 6% 9%;
@@ -683,13 +682,6 @@
     #com-list { list-style: none; margin: 0; padding: 0; max-height: 220px; overflow-y: auto; touch-action: pan-y; }
     #com-list li { padding: 8px 0; border-top: 1px solid rgba(255,255,255,0.1); font-size: 0.9rem; line-height: 1.5; color: #d8d4c8; overflow-wrap: anywhere; }
     #com-list b { color: #f5f4ef; margin-right: 8px; }
-
-    .inspect-header { flex-direction: column; align-items: flex-start; gap: 6px; padding-right: 100px; min-height: 52px; }
-    .inspect-title { margin: 0; text-align: left; }
-    #buy-toggle { position: fixed; top: 60px; right: 24px; z-index: 5; min-width: 86px; padding: 8px 16px; }
-    #buy-panel { display: flex; flex-direction: column; gap: 10px; }
-    #buy-panel[hidden], #about-block[hidden] { display: none; }
-    #buy-panel .buy-btn.off { opacity: 0.45; cursor: default; }
   </style>
   <script src="https://cdn.jsdelivr.net/npm/three@0.136.0/build/three.min.js"></script>
   <script>if (typeof THREE === 'undefined') { document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"><\/script>'); }</script>
@@ -744,28 +736,18 @@
           <span class="artist-tab active" id="artist-label">Artist</span>
           <div class="inspect-socials" id="inspect-socials"></div>
         </div>
-        <p class="inspect-title" id="inspect-title">PAINTING 1</p>
-        <div class="inspect-buy-block"><button id="buy-toggle" class="buy-btn" type="button" aria-expanded="false">Buy</button></div>
-      </div>
-
-      <div class="inspect-frame">
-        <img id="inspect-img" src="" alt="Artwork View">
-      </div>
-
-      <div class="inspect-info" id="inspect-info">
-        <div class="inspect-about-block" id="about-block">
-          <div class="info-label">About</div>
-          <p id="inspect-about"></p>
-        </div>
-        <div id="buy-panel" hidden>
-          <div class="info-label">Buy this piece</div>
-          <div class="buy-row">
-            <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Digital copy</a>
-            <button id="buy-physical" class="buy-btn secondary" type="button">Framed physical copy</button>
+        <div class="inspect-right">
+          <div class="inspect-buy-block">
+            <div class="buy-row">
+              <a id="buy-digital" class="buy-btn" target="_blank" rel="noopener noreferrer">Buy</a>
+              <button id="buy-physical" class="buy-btn secondary" type="button">Physical</button>
+              <span id="buy-none" class="buy-none">Not available yet</span>
+            </div>
           </div>
-          <p class="del-note">The physical copy is framed and delivered to you.</p>
-          <span id="buy-none" class="buy-none"></span>
+          <p class="inspect-title" id="inspect-title">PAINTING 1</p>
         </div>
+      </div>
+
         <div class="delivery-form" id="delivery-form" hidden>
           <div class="info-label">Delivery details</div>
           <label>Full name
@@ -783,6 +765,16 @@
             <button id="del-cancel" class="del-cancel" type="button">Cancel</button>
           </div>
           <p class="del-note">These details are sent to KRE8 with your order so it can be delivered.</p>
+        </div>
+
+      <div class="inspect-frame">
+        <img id="inspect-img" src="" alt="Artwork View">
+      </div>
+
+      <div class="inspect-info" id="inspect-info">
+        <div class="inspect-about-block">
+          <div class="info-label">About</div>
+          <p id="inspect-about"></p>
         </div>
 
       </div>
@@ -960,7 +952,7 @@
         { label: 'TikTok', url: 'https://www.tiktok.com/@designedbyxest' },
         { label: 'X', url: 'https://x.com/designedbyxest' }
       ] },
-      'Buba': { socials: [
+      'Chafar’-Dawa': { socials: [
         { label: 'Instagram', url: 'https://www.instagram.com/chafardawa_/' },
         { label: 'TikTok', url: 'https://www.tiktok.com/@thechafari' }
       ] }
@@ -976,29 +968,29 @@
       north_1:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 1  (ash-01)
       north_2:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 2  (ash-02)
       north_3:    { about: '', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 4  (ash-03)
-      south_1:    { about: 'Sometimes I’m tormented by my own thoughts…. Who isn’t?', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
-      south_3:    { about: 'I once heard this expression, ‘we all have skeletons in our closet’. Everybody has a particular character trait or something they hide internally that they don’t want others seeing (some more embarrassing than others lol), but most times we spend all our lives trying to hide and balance two identities, forgetting that life is short. Who cares if you’re a little weird, we all are.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
-      east_tl:    { about: 'Represents the aftermath of the defeat. Being born and raised Christian, symbolism on and of Christ is deeply engraved in me. After acknowledging my weakness, I always come back to the power strong enough to overcome death and that chooses to accept me despite my weaknesses.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
-      east_ml:    { about: 'The finale. “Fear consumed his heart” is the translation for the writing. Fear is ultimately the thing which motivates transformation, and it’s what keeps me going quite often. This is more or less a self-portrait and it shows what it feels like to constantly learn and grow as a human being.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
-      east_bl:    { about: 'Starts my story with the wounds and deathlike defeat that come with confronting both my inner and outer world and acquiring knowledge about both I’d prepared to face but ultimately am not ready for.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
+      south_1:    { about: 'Sometimes I’m tormented by my own thoughts…. Who isn’t?', digital: 'https://kre8.ng/home?focus=def5b58a-84f5-4665-a476-a9cf8e070f50', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 5  (saint-iman-02)
+      south_3:    { about: 'I once heard this expression, ‘we all have skeletons in our closet’. Everybody has a particular character trait or something they hide internally that they don’t want others seeing (some more embarrassing than others lol), but most times we spend all our lives trying to hide and balance two identities, forgetting that life is short. Who cares if you’re a little weird, we all are.', digital: 'https://kre8.ng/home?focus=0524ddd3-21cf-4d2d-9795-c0bf1524336b', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 6  (saint-iman-03)
+      east_tl:    { about: 'Represents the aftermath of the defeat. Being born and raised Christian, symbolism on and of Christ is deeply engraved in me. After acknowledging my weakness, I always come back to the power strong enough to overcome death and that chooses to accept me despite my weaknesses.', digital: 'https://kre8.ng/home?focus=92607f1a-e8e9-474f-b748-c0ea811c8c19', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 7  (aka-01.jpg)
+      east_ml:    { about: 'The finale. “Fear consumed his heart” is the translation for the writing. Fear is ultimately the thing which motivates transformation, and it’s what keeps me going quite often. This is more or less a self-portrait and it shows what it feels like to constantly learn and grow as a human being.', digital: 'https://kre8.ng/home?focus=4c4d8029-361c-428b-8326-895a2a382267', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 8  (aka-02.jpg)
+      east_bl:    { about: 'Starts my story with the wounds and deathlike defeat that come with confronting both my inner and outer world and acquiring knowledge about both I’d prepared to face but ultimately am not ready for.', digital: 'https://kre8.ng/home?focus=004432b8-ed49-495c-b9ab-51f93c4e1bfe', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 9  (aka-03.jpg)
       east_tr:   { about: 'A nomadic indigene of Tuareg playing a saxophone. Music has no bounds.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 10
       east_mr:   { about: 'She bears all the stars. She’s every Black woman. She’s Mother Africa. She’s the superior ovarium. The superior ovarium.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 11
       east_br:   { about: 'Revelation made to me in my slumber.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 12
-      south_2:   { about: 'An outright battle on the concept of zodiac signs. I disagree that astrological discoveries and recordings can tell us everything we need to know about human emotions and character traits. I feel like we’re all more unique and complex than that. Don’t underestimate humanity you dweebs.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 13
-      north_4:   { about: 'Portrays God’s deep longing for mankind, so profound that even the angels’ counsel is drowned out by His love.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // To Yearn (nuel)
-      north_5:   { about: 'Symbolises the strength of the average Nigerian, drawing from Samson’s triumph over the lion to represent our enduring hope of conquering the beast that is Nigeria.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // Samson Dauda (nuel)
-      north_6:   { about: 'A mind map showing my desires, my battles and my current state of mind in relation to sin, life and people in my life.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // Noel Mádu (nuel)
-      south_4:   { about: 'Never giving up regardless of how messy things get.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 17
-      south_5:   { about: 'My personal attempt to make women look as fun and beautiful as they do in my eyes.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 18
-      south_6:   { about: 'Reflecting on the struggles of existing in a world where everyone projects their opinions and views on you.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 19
-      south_7:    { about: 'Digital illustration, 2026. Inspired by my father’s stories of his childhood in Lagos, this piece merges the culture of old Lagos with the vibrancy of a new age.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }  // Buba on Skates (buba-01)
+      south_2:   { about: 'An outright battle on the concept of zodiac signs. I disagree that astrological discoveries and recordings can tell us everything we need to know about human emotions and character traits. I feel like we’re all more unique and complex than that. Don’t underestimate humanity you dweebs.', digital: 'https://kre8.ng/home?focus=c1949778-9168-4889-b858-eb8229951258', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 13
+      north_4:   { about: 'Portrays God’s deep longing for mankind, so profound that even the angels’ counsel is drowned out by His love.', digital: 'https://kre8.ng/home?focus=626aef95-e2ae-4a0d-8f6e-8e5b7edede74', digitalPrice: '', physical: '', physicalPrice: '' },  // To Yearn (nuel)
+      north_5:   { about: 'Symbolises the strength of the average Nigerian, drawing from Samson’s triumph over the lion to represent our enduring hope of conquering the beast that is Nigeria.', digital: 'https://kre8.ng/home?focus=b949f7a4-b515-484c-a4bb-afc4784ae317', digitalPrice: '', physical: '', physicalPrice: '' },  // Samson Dauda (nuel)
+      north_6:   { about: 'A mind map showing my desires, my battles and my current state of mind in relation to sin, life and people in my life.', digital: 'https://kre8.ng/home?focus=1e2a2a52-435c-4ed7-a7d5-970d3d2cb08b', digitalPrice: '', physical: '', physicalPrice: '' },  // Noel Mádu (nuel)
+      south_4:   { about: 'Never giving up regardless of how messy things get.', digital: 'https://kre8.ng/home?focus=6d2c475f-fb5a-416c-b2b6-d92c174fed05', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 17
+      south_5:   { about: 'My personal attempt to make women look as fun and beautiful as they do in my eyes.', digital: 'https://kre8.ng/home?focus=1fc64dbe-c27e-4e43-b369-c902ed4c97f7', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 18
+      south_6:   { about: 'Reflecting on the struggles of existing in a world where everyone projects their opinions and views on you.', digital: 'https://kre8.ng/home?focus=8334b460-71ff-48e8-9337-9db830f8036c', digitalPrice: '', physical: '', physicalPrice: '' },  // UNTITLED 19
+      south_7:    { about: 'Digital illustration, 2026. Inspired by my father’s stories of his childhood in Lagos, this piece merges the culture of old Lagos with the vibrancy of a new age.', digital: 'https://kre8.ng/home?focus=f0044035-9171-4f7d-bfce-8af08531bba6', digitalPrice: '', physical: '', physicalPrice: '' }  // Buba on Skates (buba-01)
     ,
-      south_8:    { about: 'A face to face of who you really are. This piece is a freely interpreted piece, it is about a reflection of who we are and the things we want but can’t get because of different forms of limitations.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }  // I Want (wrongfestus01)
+      south_8:    { about: 'A face to face of who you really are. This piece is a freely interpreted piece, it is about a reflection of who we are and the things we want but can’t get because of different forms of limitations.', digital: 'https://kre8.ng/home?focus=5c3f9b63-bae9-4441-bc35-fc353bd899b6', digitalPrice: '', physical: '', physicalPrice: '' }  // I Want (wrongfestus01)
     ,
-      north_7:    { about: 'Explains an artist/musician from a good background, or once an angel, who is now becoming a demon because of his sins and the choices and lifestyle he has to portray to make it in society.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // The Fallen Angel (otb-01)
-      north_8:    { about: 'Explains how a girl was struggling with continued abuse until she chose to end the abuse and also the abuser.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },
-      north_9:   { about: 'Float like a butterfly, sting like a bee.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // The Greatest (tammy-01)
-      north_10:  { about: 'Digital art, 2026. Inspired by Fela Kuti’s wives, the Kalakuta Queens. Three women in dotted face paint and beads, their eyes blank white and their faces blurred like a fading memory. They were more than his wives. They were the presence, the style and the spirit beside the music.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' },  // 3 Wives (skii-01)
+      north_7:    { about: 'Explains an artist/musician from a good background, or once an angel, who is now becoming a demon because of his sins and the choices and lifestyle he has to portray to make it in society.', digital: 'https://kre8.ng/home?focus=92f54753-b5b8-49c2-8c20-b1b4ff655ac2', digitalPrice: '', physical: '', physicalPrice: '' },  // The Fallen Angel (otb-01)
+      north_8:    { about: 'Explains how a girl was struggling with continued abuse until she chose to end the abuse and also the abuser.', digital: 'https://kre8.ng/home?focus=44dc8674-a45a-439c-a48f-2b543fb13bdd', digitalPrice: '', physical: '', physicalPrice: '' },
+      north_9:   { about: 'Float like a butterfly, sting like a bee.', digital: 'https://kre8.ng/home?focus=b3b3e4cd-f69d-4de1-b33a-aa0a60707e88', digitalPrice: '', physical: '', physicalPrice: '' },  // The Greatest (tammy-01)
+      north_10:  { about: 'Digital art, 2026. Inspired by Fela Kuti’s wives, the Kalakuta Queens. Three women in dotted face paint and beads, their eyes blank white and their faces blurred like a fading memory. They were more than his wives. They were the presence, the style and the spirit beside the music.', digital: 'https://kre8.ng/home?focus=bff16629-e6cc-4d92-a647-7dea7243f41e', digitalPrice: '', physical: '', physicalPrice: '' },  // 3 Wives (skii-01)
       south_9:   { about: 'A whisper at the ear, an eye opening on the forehead. This piece explores enlightenment reached through dark means, where the knowledge arrives but the smile has to be held in place. Electric blue and deep black push against a saturated red, pulling the light out of a hostile space referencing the red blue gradient.', digital: '', digitalPrice: '', physical: '', physicalPrice: '' }   // The Devil Talks to Me (xest-01)
     };
     var infoBox = document.getElementById('inspect-info');
@@ -1022,29 +1014,15 @@
       aboutEl.textContent = info.about || 'Details coming soon.';
       aboutEl.classList.toggle('muted', !info.about);
       var hasD = validLink(info.digital), hasP = validLink(info.physical);
-      if (hasD) buyDigital.href = info.digital; else buyDigital.removeAttribute('href');
-      buyDigital.textContent = 'Digital copy' + (hasD && info.digitalPrice ? ' · ' + info.digitalPrice : '');
-      buyPhysical.textContent = 'Framed physical copy' + (hasP && info.physicalPrice ? ' · ' + info.physicalPrice : '');
-      buyDigital.classList.toggle('off', !hasD);
-      buyPhysical.classList.toggle('off', !hasP);
-      buyPhysical.disabled = !hasP;
-      buyNone.textContent = hasD && hasP ? '' : (hasD || hasP ? 'The greyed-out option isn’t available yet.' : 'Ordering isn’t open for this piece yet.');
-      showBuy(false);
+      buyDigital.style.display = hasD ? '' : 'none';
+      if (hasD) {
+        buyDigital.href = info.digital;
+        buyDigital.textContent = 'Buy' + (info.digitalPrice ? ' · ' + info.digitalPrice : '');
+      }
+      buyPhysical.style.display = hasP ? '' : 'none';
+      if (hasP) buyPhysical.textContent = 'Physical' + (info.physicalPrice ? ' · ' + info.physicalPrice : '');
+      buyNone.style.display = (hasD || hasP) ? 'none' : '';
     }
-
-    function showBuy(open) {
-      var toggle = document.getElementById('buy-toggle');
-      document.getElementById('buy-panel').hidden = !open;
-      document.getElementById('about-block').hidden = open;
-      if (!open) delForm.hidden = true;
-      toggle.textContent = open ? 'About' : 'Buy';
-      toggle.setAttribute('aria-expanded', open);
-    }
-    document.getElementById('buy-toggle').addEventListener('click', function() {
-      var open = document.getElementById('buy-panel').hidden;
-      showBuy(open);
-      if (open) infoBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    });
 
     // Physical purchase: collect delivery details, then continue to the KRE8 page with them attached
     buyPhysical.addEventListener('click', function() {
@@ -1183,7 +1161,6 @@
     var doorStep = document.getElementById('door-step'), enterBtn = document.getElementById('enter-btn');
     var intro = null;
     function finishIntro() {
-      eulerY = -Math.PI / 2; eulerX = 0;   // face straight into the gallery
       overlay.style.display = 'none';
       if (isMobileMode) {
         inspectActionBtn.style.display = 'inline-block';
@@ -1204,7 +1181,7 @@
       unlockAudio();
       if (!isMobileMode && document.body.requestPointerLock) document.body.requestPointerLock();
       doorStep.classList.add('opening');   // the title fades and the doors swing open
-      setTimeout(function() { intro = { t: 0, dur: 1.2, from: -30.7, to: -29 }; }, 400);
+      setTimeout(function() { intro = { t: 0, dur: 3.2, from: -30.7, to: -29 }; }, 800);
     });
     // after pressing Esc on desktop the doors stay open; just ask the visitor to continue
     document.getElementById('resume-btn').addEventListener('click', function() {
@@ -1250,7 +1227,6 @@
 
     var camera = new THREE.PerspectiveCamera(95, window.innerWidth / window.innerHeight, 0.1, 1000);
     camera.rotation.order = 'YXZ';
-    camera.rotation.y = -Math.PI / 2;   // look into the gallery from the very first frame
     
     // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
     camera.position.set(-30.7, 1.6, 0);
@@ -1262,7 +1238,7 @@
       showError('WebGL could not start on this device: ' + e.message);
       throw e;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.25 : 1.5));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, IS_MOBILE ? 1.5 : 2));
     renderer.domElement.style.display = 'block';
     renderer.domElement.addEventListener('webglcontextlost', function() { showError('WebGL context lost (device ran out of graphics memory).'); });
     renderer.setSize(window.innerWidth, window.innerHeight);
@@ -1300,7 +1276,7 @@
       targetObj.position.set(x, y, z);
       scene.add(targetObj);
       light.target = targetObj;
-      // per-painting spotlights are off: they are costly and the artwork itself is unlit
+      scene.add(light);
     }
 
     var floorCanvas = document.createElement('canvas');
@@ -1591,8 +1567,7 @@
       scene.add(cpPoint);
     }
     var cpT = 0;
-    var MASCOT = { x: -12.5, z: 0 };
-    // ---- mascot in front of the tree (between the entrance and the tree) ----
+    // ---- mascot on the centre plinth (the tree is shown until the model has loaded) ----
     var mascotScript = document.createElement('script');
     mascotScript.src = 'https://cdn.jsdelivr.net/npm/three@0.136.0/examples/js/loaders/GLTFLoader.js';
     mascotScript.onload = function() {
@@ -1615,12 +1590,10 @@
         });
         if (gltf.animations.length) mixer.update(gltf.animations[0].duration);
         mascot.scale.setScalar(1.25);          // about 2.25 m tall; change to resize
-        mascot.position.set(MASCOT.x, 0.25, MASCOT.z);
+        mascot.position.y = 1.38;              // top of the plinth
         mascot.rotation.y = -Math.PI / 2;      // faces the entrance
-        scene.add(mascot);
-        var base = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.82, 0.25, 48), cpMarble);
-        base.position.set(MASCOT.x, 0.125, MASCOT.z);
-        scene.add(base);
+        cpGroup.add(mascot);
+        xmas.visible = false;
       }, undefined, function(err) { console.warn('Mascot could not load', err); });
     };
     document.head.appendChild(mascotScript);
@@ -2066,7 +2039,7 @@
     activeArtist = 'Otb4lyfe';
     createArtwork('north_7', -17.9, 2.6, -7.95, 0, 3.0, 3.2, 'The Fallen Angel', '', './images/otb-01.jpeg', '');
     createArtwork('north_8', -14.4, 2.6, -7.95, 0, 3.0, 3.2, 'Revenge in Blood', '', './images/otb-02.jpeg', '');
-    activeArtist = 'Buba';
+    activeArtist = 'Chafar’-Dawa';
     createArtwork('south_7', -14.4, 2.6, 7.95, Math.PI, 3.0, 3.2, 'Buba on Skates', 'Digital illustration, 2026', './images/buba-01.jpeg', '');
     activeArtist = 'WrongFestus';
     createArtwork('south_8', -17.9, 2.6, 7.95, Math.PI, 3.0, 3.2, 'I Want', '', './images/wrongfestus01.PNG', '');
@@ -2093,10 +2066,8 @@
     window.addEventListener('keyup', function(e) { if (typingInField(e)) return; keys[e.code] = false; });
 
     window.addEventListener('mousemove', function(e) {
-      if (!active) return;   // ignore mouse movement while the doors are opening
       if (!active || isMobileMode || isInspecting) return;
       if (document.pointerLockElement === document.body) {
-        if (Math.abs(e.movementX) > 250 || Math.abs(e.movementY) > 250) return;   // browser glitch jumps
         eulerY -= e.movementX * 0.002;
         eulerX -= e.movementY * 0.002;
         eulerX = Math.max(-Math.PI / 2.2, Math.min(Math.PI / 2.2, eulerX));
@@ -2104,7 +2075,7 @@
     });
 
     // The painting being opened loads behind a "Loading…" screen, so the previous one never flashes up again.
-    var INSPECT_MIN_LOAD_MS = 120;   // how long the loading screen stays (set to 0 to show each painting as soon as it has loaded)
+    var INSPECT_MIN_LOAD_MS = 2000;   // how long the loading screen stays (set to 0 to show each painting as soon as it has loaded)
     var inspectToken = 0;
     var inspectLoader = document.createElement('div');
     inspectLoader.style.cssText = 'position:absolute;inset:0;display:none;align-items:center;justify-content:center;color:#9a9aa2;letter-spacing:2px;font-size:0.85rem;text-transform:uppercase;';
@@ -2271,8 +2242,6 @@
           p.x = c[0] + dx / d * min; p.z = c[1] + dz / d * min;
         }
       });
-      var mx = p.x - MASCOT.x, mz = p.z - MASCOT.z, md = Math.hypot(mx, mz);
-      if (md < 1.2 && md > 0.001) { p.x = MASCOT.x + mx / md * 1.2; p.z = MASCOT.z + mz / md * 1.2; }
       var pdx = p.x - CENTERPIECE.x, pdz = p.z - CENTERPIECE.z, pdd = Math.hypot(pdx, pdz);
       if (pdd < 1.9) {
         if (pdd < 0.001) { pdx = 1; pdz = 0; pdd = 1; }
@@ -2319,7 +2288,7 @@
       });
     }
     route([[-29, -5.5], [-26, -5.5], [-21, -5.5], [-19, -5.5], [-15, -5.5], [-10, -5.5], [-7, -5.5], [-3, -5.5], [0, -5.5], [3, -5.5], [7, -5.5], [10, -5.5]]);   // north aisle
-    route([[-29, 0], [-26, 0], [-21, 0], [-15, 0], [-12.5, 2.2], [-10, 0]]);
+    route([[-29, 0], [-26, 0], [-21, 0], [-15, 0], [-10, 0]]);
     route([[-3, 0], [0, 0], [3, 0], [6, 0], [7, 0]]);
     route([[-10, 0], [-8.5, 2.2], [-6, 2.2], [-3.5, 2.2], [-3, 0]]);       // around the centrepiece
     route([[-10, 0], [-8.5, -2.2], [-6, -2.2], [-3.5, -2.2], [-3, 0]]);                                  // middle aisle
@@ -2897,8 +2866,6 @@
 
           camera.position.x = Math.max(-30.3, Math.min(11.3, camera.position.x));
           camera.position.z = Math.max(-7.3, Math.min(7.3, camera.position.z));
-          var mdx = camera.position.x - MASCOT.x, mdz = camera.position.z - MASCOT.z, mdd = Math.hypot(mdx, mdz);
-          if (mdd < 1.15 && mdd > 0.001) { camera.position.x = MASCOT.x + mdx / mdd * 1.15; camera.position.z = MASCOT.z + mdz / mdd * 1.15; }
           var cdx = camera.position.x - CENTERPIECE.x, cdz = camera.position.z - CENTERPIECE.z, cdd = Math.hypot(cdx, cdz);
           if (cdd < 1.55) {   // keep clear of the plinth
             if (cdd < 0.001) { cdx = 1; cdz = 0; cdd = 1; }
