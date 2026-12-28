@@ -1232,6 +1232,7 @@
     
     // Spawn camera on the West side near door, facing East directly toward the East Wall feature display
     camera.position.set(-30.7, 1.6, 0);
+    camera.rotation.y = -Math.PI / 2;   // face into the museum from the start, including while the doors open
 
     var renderer;
     try {
@@ -1756,7 +1757,9 @@
       { src: './audio/music-3.mp3', title: 'Eziokwu', artist: 'Deerichi' },
       { src: './audio/music-4.wav', title: 'NO.9', artist: 'Sett Piece' },
       { src: './audio/music-5.mpeg', title: 'Wanna Live', artist: 'Harisjustserved' },
-      { src: './audio/music-8.wav', title: 'Change your mind', artist: 'Osika' }
+      { src: './audio/music-6.mp3', title: 'Embarrassed', artist: 'Siz' },
+      { src: './audio/music-7.mp3', title: 'Go Crazy', artist: 'Omazz' },
+      { src: './audio/music-8.mp3', title: 'Change your mind', artist: 'Osika' }
     ];
     // Music: every song plays. Set LIMIT_MUSIC to true to play only Deerichi + Sett Piece, then show a "more music in the main event" popup.
     var LIMIT_MUSIC = false;
