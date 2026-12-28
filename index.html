@@ -1182,7 +1182,7 @@
       unlockAudio();
       if (!isMobileMode && document.body.requestPointerLock) document.body.requestPointerLock();
       doorStep.classList.add('opening');   // the title fades and the doors swing open
-      setTimeout(function() { intro = { t: 0, dur: 3.2, from: -30.7, to: -29 }; }, 800);
+      setTimeout(function() { intro = { t: 0, dur: isMobileMode ? 1.6 : 3.2, from: -30.7, to: -29 }; }, isMobileMode ? 400 : 800);
     });
     // after pressing Esc on desktop the doors stay open; just ask the visitor to continue
     document.getElementById('resume-btn').addEventListener('click', function() {
@@ -1570,7 +1570,7 @@
       scene.add(cpPoint);
     }
     var cpT = 0;
-    // ---- mascot on the centre plinth (the tree is shown until the model has loaded) ----
+    // ---- mascot, standing in front of the tree ----
     var mascotScript = document.createElement('script');
     mascotScript.src = 'https://cdn.jsdelivr.net/npm/three@0.136.0/examples/js/loaders/GLTFLoader.js';
     mascotScript.onload = function() {
@@ -1593,10 +1593,9 @@
         });
         if (gltf.animations.length) mixer.update(gltf.animations[0].duration);
         mascot.scale.setScalar(1.25);          // about 2.25 m tall; change to resize
-        mascot.position.y = 1.38;              // top of the plinth
+        mascot.position.set(-1.85, 0, 0);      // on the floor, in front of the tree on the entrance side
         mascot.rotation.y = -Math.PI / 2;      // faces the entrance
         cpGroup.add(mascot);
-        xmas.visible = false;
       }, undefined, function(err) { console.warn('Mascot could not load', err); });
     };
     document.head.appendChild(mascotScript);
@@ -2876,6 +2875,10 @@
           if (cdd < 1.55) {   // keep clear of the plinth
             if (cdd < 0.001) { cdx = 1; cdz = 0; cdd = 1; }
             camera.position.x = CENTERPIECE.x + cdx / cdd * 1.55; camera.position.z = CENTERPIECE.z + cdz / cdd * 1.55;
+          }
+          var mdx = camera.position.x - (CENTERPIECE.x - 1.85), mdz = camera.position.z - CENTERPIECE.z, mdd = Math.hypot(mdx, mdz);
+          if (mdd < 0.7 && mdd > 0) {   // don't walk through the mascot
+            camera.position.x = CENTERPIECE.x - 1.85 + mdx / mdd * 0.7; camera.position.z = CENTERPIECE.z + mdz / mdd * 0.7;
           }
           camera.position.y += (1.6 - camera.position.y) * Math.min(1, delta * 6);   // back up to standing height
         }
